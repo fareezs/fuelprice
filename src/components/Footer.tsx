@@ -44,7 +44,8 @@ export function Footer({ onNavigate }: FooterProps) {
           >
             data.gov.my
           </a>
-          ). Insights documentary photograph via Wikimedia Commons by ImagePerson (CC BY 4.0).
+          ). Photography via Wikimedia Commons: Kuala Lumpur night skyline by Azreey (CC BY-SA 4.0)
+          and offshore tanker by ImagePerson (CC BY 4.0).
         </p>
       </div>
     </footer>

@@ -34,7 +34,6 @@ export function HomePage({
   const [showAllTiers, setShowAllTiers] = useState(false);
 
   const visibleKeys = showAllTiers ? [...CORE_KEYS, ...EXTRA_KEYS] : CORE_KEYS;
-
   const previewRows = useMemo(() => filterLevelsByRange(levels, '3Y'), [levels]);
 
   const previewChart = useMemo(() => {
@@ -48,7 +47,7 @@ export function HomePage({
     const plotH = h - padT - padB;
 
     if (previewRows.length < 2) {
-      return { w, h, padL, padR, padT, padB, ticks: [2, 4, 6], paths: [], xLabels: [] };
+      return { w, h, padL, padR, padT, padB, ticks: [], paths: [], xLabels: [] };
     }
 
     let minVal = Infinity;
@@ -66,7 +65,7 @@ export function HomePage({
     const yMax = Math.ceil(maxVal + 0.3);
     const span = yMax - yMin || 1;
     const ticks: number[] = [];
-    for (let v = yMin; v <= yMax; v += yMax - yMin > 4 ? 1 : 1) {
+    for (let v = yMin; v <= yMax; v += 1) {
       ticks.push(v);
     }
 
@@ -120,7 +119,17 @@ export function HomePage({
   return (
     <>
       <section className="poster-hero" aria-labelledby="hero-heading">
-        <div className="container">
+        <img
+          src="/images/hero-kl-night.jpg"
+          alt=""
+          width={1600}
+          height={757}
+          fetchPriority="high"
+          className="poster-hero__bg"
+        />
+        <div className="poster-hero__scrim" aria-hidden="true" />
+
+        <div className="container poster-hero__content">
           <div className="poster-hero__stage">
             <div className="poster-hero__headline-wrap">
               <h1 id="hero-heading" className="poster-hero__giant">
@@ -152,83 +161,99 @@ export function HomePage({
               </div>
             </div>
 
-            <div className="fuel-totem" aria-label="Live Malaysian retail fuel prices">
-              <div className="fuel-totem__top">
-                <span className="fuel-totem__title">Malaysia pump rates</span>
-                <span className="fuel-totem__date" role="status" aria-live="polite">
-                  {snapshot
-                    ? formatDisplayDate(snapshot.latestDate)
-                    : status === 'loading'
-                      ? 'Syncing OpenDOSM…'
-                      : 'Unavailable'}
-                </span>
-              </div>
-
-              {status === 'loading' && !snapshot ? (
-                <ul className="fuel-totem__list" aria-busy="true">
-                  {CORE_KEYS.map((key) => (
-                    <li key={key} className="fuel-totem__row">
-                      <span className="skeleton-bar" />
-                    </li>
-                  ))}
-                </ul>
-              ) : status === 'error' && !snapshot ? (
-                <div className="state-panel state-panel--on-totem state-panel--error" role="alert">
-                  <p>Live OpenDOSM feed unavailable.</p>
-                  <p>{errorMessage || 'Unable to reach api.data.gov.my.'}</p>
-                  <button type="button" className="btn btn--primary btn--compact" onClick={onRetry}>
-                    Retry feed
-                  </button>
-                </div>
-              ) : snapshot ? (
-                <>
-                  <ul className="fuel-totem__list">
-                    {visibleKeys.map((key) => {
-                      const meta = SERIES_MAP[key];
-                      const item = snapshot.items[key];
-                      const isGold = key === 'ron95_budi95';
-                      const deltaClass =
-                        item.delta !== null && item.delta > 0
-                          ? 'fuel-totem__delta--up'
-                          : item.delta !== null && item.delta < 0
-                            ? 'fuel-totem__delta--down'
-                            : '';
-
-                      return (
-                        <li key={key} className="fuel-totem__row">
-                          <span className="fuel-totem__grade">{meta.shortLabel}</span>
-                          <span
-                            className={`fuel-totem__price num ${
-                              isGold ? 'fuel-totem__price--gold' : ''
-                            }`}
-                          >
-                            {formatRM(item.current)}
-                          </span>
-                          <span className={`fuel-totem__delta num ${deltaClass}`}>
-                            {formatDeltaSen(item.delta)}
-                          </span>
-                        </li>
-                      );
-                    })}
-                  </ul>
-
-                  <div className="fuel-totem__foot">
-                    <span>
-                      {status === 'cached' ? 'Cached OpenDOSM snapshot' : 'Live OpenDOSM API'}
-                    </span>
-                    <button
-                      type="button"
-                      className="fuel-totem__more"
-                      onClick={() => setShowAllTiers((prev) => !prev)}
-                      aria-expanded={showAllTiers}
-                    >
-                      {showAllTiers ? 'Show 5 core tiers' : 'All 8 official tiers'}
-                    </button>
-                  </div>
-                </>
-              ) : null}
+            <div className="poster-hero__nozzle-wrap">
+              <img
+                src="/images/fuel-nozzle.webp"
+                alt="Green fuel dispenser nozzle with a golden drop of petrol"
+                width={1200}
+                height={992}
+                fetchPriority="high"
+                className="poster-hero__nozzle"
+              />
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className="price-cards-band" aria-labelledby="live-rates-heading">
+        <div className="container">
+          <div className="price-cards-band__head">
+            <div>
+              <h2 id="live-rates-heading">This week at Malaysian pumps</h2>
+              <p className="price-cards-band__sub" role="status" aria-live="polite">
+                {snapshot
+                  ? `Official Ministry of Finance release effective ${formatDisplayDate(
+                      snapshot.latestDate,
+                    )} (${status === 'cached' ? 'cached snapshot' : 'live OpenDOSM API'})`
+                  : status === 'loading'
+                    ? 'Syncing live rates from OpenDOSM…'
+                    : 'Unable to reach OpenDOSM feed'}
+              </p>
+            </div>
+
+            {snapshot && (
+              <button
+                type="button"
+                className="btn btn--secondary btn--compact"
+                onClick={() => setShowAllTiers((prev) => !prev)}
+                aria-expanded={showAllTiers}
+              >
+                {showAllTiers ? 'Show 5 core tiers' : 'Show all 8 official tiers'}
+              </button>
+            )}
+          </div>
+
+          {status === 'loading' && !snapshot ? (
+            <div className="stripe-cards-grid" aria-busy="true">
+              {CORE_KEYS.map((key) => (
+                <div key={key} className="stripe-price-card">
+                  <span className="skeleton-bar skeleton-bar--light" />
+                  <span className="skeleton-bar skeleton-bar--light skeleton-bar--tall" />
+                </div>
+              ))}
+            </div>
+          ) : status === 'error' && !snapshot ? (
+            <div className="state-panel state-panel--error" role="alert">
+              <p>Live OpenDOSM data could not be loaded.</p>
+              <p>{errorMessage || 'Unable to reach api.data.gov.my.'}</p>
+              <button type="button" className="btn btn--primary btn--compact" onClick={onRetry}>
+                Retry feed
+              </button>
+            </div>
+          ) : snapshot ? (
+            <div className="stripe-cards-grid">
+              {visibleKeys.map((key) => {
+                const meta = SERIES_MAP[key];
+                const item = snapshot.items[key];
+                const isFeatured = key === 'ron95_budi95';
+                const deltaClass =
+                  item.delta !== null && item.delta > 0
+                    ? 'stripe-price-card__delta--up'
+                    : item.delta !== null && item.delta < 0
+                      ? 'stripe-price-card__delta--down'
+                      : '';
+
+                return (
+                  <article
+                    key={key}
+                    className={`stripe-price-card ${
+                      isFeatured ? 'stripe-price-card--featured' : ''
+                    }`}
+                  >
+                    <div className="stripe-price-card__top">
+                      <span className="stripe-price-card__name">{meta.shortLabel}</span>
+                      <span className={`stripe-price-card__delta num ${deltaClass}`}>
+                        {formatDeltaSen(item.delta)}
+                      </span>
+                    </div>
+
+                    <p className="stripe-price-card__price num">{formatRM(item.current)}</p>
+                    <p className="stripe-price-card__meta">per litre</p>
+                  </article>
+                );
+              })}
+            </div>
+          ) : null}
         </div>
       </section>
 
@@ -280,27 +305,25 @@ export function HomePage({
                 role="img"
                 aria-label="Three-year trend preview of Malaysian RON95, BUDI95, RON97, and diesel prices"
               >
-                {previewChart.ticks.map((t) =>
-                  typeof t === 'number' ? null : (
-                    <g key={t.val}>
-                      <line
-                        x1={previewChart.padL}
-                        x2={previewChart.w - previewChart.padR}
-                        y1={t.y}
-                        y2={t.y}
-                        className="chart-gridline"
-                      />
-                      <text
-                        x={previewChart.padL - 8}
-                        y={t.y + 4}
-                        textAnchor="end"
-                        className="chart-axis-text num"
-                      >
-                        RM {t.val.toFixed(0)}
-                      </text>
-                    </g>
-                  ),
-                )}
+                {previewChart.ticks.map((t) => (
+                  <g key={t.val}>
+                    <line
+                      x1={previewChart.padL}
+                      x2={previewChart.w - previewChart.padR}
+                      y1={t.y}
+                      y2={t.y}
+                      className="chart-gridline"
+                    />
+                    <text
+                      x={previewChart.padL - 8}
+                      y={t.y + 4}
+                      textAnchor="end"
+                      className="chart-axis-text num"
+                    >
+                      RM {t.val.toFixed(0)}
+                    </text>
+                  </g>
+                ))}
 
                 {previewChart.paths.map((p) => (
                   <path

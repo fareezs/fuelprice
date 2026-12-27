@@ -120,4 +120,9 @@
   --radius-pill: 999px;
   --rule-hair: 1px;
   --shadow-totem: 0 24px 60px oklch(15% 0.04 158 / 0.34);
+  --shadow-stripe-card: 0 2px 8px oklch(16% 0.02 162 / 0.05);
+  --shadow-nozzle: drop-shadow(0 28px 36px oklch(10% 0.03 160 / 0.55));
+  --color-scrim-top: oklch(18% 0.055 162 / 0.72);
+  --color-scrim-mid: oklch(20% 0.062 160 / 0.56);
+  --color-scrim-bottom: oklch(14% 0.045 162 / 0.88);
 }
