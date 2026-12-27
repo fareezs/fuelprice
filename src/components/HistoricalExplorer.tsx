@@ -278,15 +278,18 @@ export function HistoricalExplorer({
   const maxDatasetDate = levels[levels.length - 1]?.date ?? '2026-12-24';
 
   return (
-    <section id="history" className="section" aria-labelledby="history-heading">
-      <div className="container">
-        <div className="section-head">
-          <h2 id="history-heading">Nine years of Malaysian fuel prices</h2>
-          <p className="lead section-head__lead">
-            Compare floating grades against targeted subsidies, inspect June 2024 and September
-            2025 policy breaks, or export the filtered series.
+    <>
+      <section className="page-banner" aria-labelledby="history-heading">
+        <div className="container page-banner__grid">
+          <h1 id="history-heading">Nine years of Malaysian fuel prices</h1>
+          <p className="lead page-banner__lead">
+            Compare floating rates, inspect policy breaks, and export CSV tables.
           </p>
         </div>
+      </section>
+
+      <section id="history" className="section" aria-label="Interactive historical fuel chart">
+        <div className="container">
 
         <div className="explorer-toolbar">
           <div className="preset-group" role="group" aria-label="Date range presets">
@@ -820,6 +823,7 @@ export function HistoricalExplorer({
           </div>
         </details>
       </div>
-    </section>
+      </section>
+    </>
   );
 }

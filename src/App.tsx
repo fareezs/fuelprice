@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Footer } from './components/Footer';
 import { FuelCalculator } from './components/FuelCalculator';
-import { Header } from './components/Header';
-import { HeroOverview } from './components/HeroOverview';
+import { Header, type AppRoute } from './components/Header';
 import { HistoricalExplorer } from './components/HistoricalExplorer';
+import { HomePage } from './components/HomePage';
 import { MarketIntelligence } from './components/MarketIntelligence';
 import { MechanismAndData } from './components/MechanismAndData';
 import { fetchFuelPriceData } from './services/fuelApi';
@@ -11,6 +11,19 @@ import type { DateRangePreset, FuelDataState, SeriesKey } from './types/fuel';
 import { SERIES_MAP, buildWeeklySnapshot } from './utils/fuelAnalytics';
 
 const DEFAULT_SERIES: SeriesKey[] = ['ron95', 'ron95_budi95', 'ron97', 'diesel'];
+
+function normalizePath(pathname: string): AppRoute {
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  if (
+    clean === '/history' ||
+    clean === '/insights' ||
+    clean === '/calculator' ||
+    clean === '/about'
+  ) {
+    return clean;
+  }
+  return '/';
+}
 
 function parseInitialUrlParams(): {
   preset: DateRangePreset;
@@ -50,6 +63,10 @@ function parseInitialUrlParams(): {
 export function App() {
   const initialParams = useMemo(() => parseInitialUrlParams(), []);
 
+  const [route, setRoute] = useState<AppRoute>(() =>
+    typeof window !== 'undefined' ? normalizePath(window.location.pathname) : '/',
+  );
+
   const [dataState, setDataState] = useState<FuelDataState>({
     status: 'loading',
     levels: [],
@@ -57,12 +74,28 @@ export function App() {
     lastFetchedAt: null,
     errorMessage: null,
   });
-  const [warningMessage, setWarningMessage] = useState<string | null>(null);
 
   const [preset, setPreset] = useState<DateRangePreset>(initialParams.preset);
   const [customStart, setCustomStart] = useState<string>(initialParams.from);
   const [customEnd, setCustomEnd] = useState<string>(initialParams.to);
   const [activeSeries, setActiveSeries] = useState<SeriesKey[]>(initialParams.series);
+
+  useEffect(() => {
+    const onPopState = () => {
+      setRoute(normalizePath(window.location.pathname));
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const navigate = useCallback((nextRoute: AppRoute, search = '') => {
+    const targetUrl = search ? `${nextRoute}?${search}` : nextRoute;
+    if (window.location.pathname + window.location.search !== targetUrl) {
+      window.history.pushState(null, '', targetUrl);
+    }
+    setRoute(nextRoute);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
 
   const loadData = useCallback(async (forceRefresh = false, signal?: AbortSignal) => {
     setDataState((prev) => ({
@@ -79,7 +112,6 @@ export function App() {
         lastFetchedAt: result.fetchedAt,
         errorMessage: null,
       });
-      setWarningMessage(result.warning ?? null);
     } catch (err) {
       if (signal?.aborted) return;
       const msg = err instanceof Error ? err.message : 'Unable to reach official OpenDOSM API.';
@@ -120,59 +152,71 @@ export function App() {
     setCustomStart(start);
     setCustomEnd(end);
     setActiveSeries(series);
-    const el = document.getElementById('history');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    const params = new URLSearchParams({
+      preset: 'CUSTOM',
+      from: start,
+      to: end,
+      series: series.join(','),
+    });
+    navigate('/history', params.toString());
   };
 
   return (
     <>
-      <Header />
+      <Header currentRoute={route} onNavigate={(next) => navigate(next)} />
 
       <main id="main-content">
-        <HeroOverview
-          status={dataState.status}
-          snapshot={snapshot}
-          warningMessage={warningMessage}
-          errorMessage={dataState.errorMessage}
-          onRetry={() => void loadData(true)}
-        />
+        {route === '/' && (
+          <HomePage
+            status={dataState.status}
+            levels={dataState.levels}
+            snapshot={snapshot}
+            errorMessage={dataState.errorMessage}
+            onRetry={() => void loadData(true)}
+            onNavigate={(next) => navigate(next)}
+          />
+        )}
 
-        <HistoricalExplorer
-          levels={dataState.levels}
-          preset={preset}
-          customStart={customStart}
-          customEnd={customEnd}
-          activeSeries={activeSeries}
-          onPresetChange={(next) => {
-            setPreset(next);
-            if (next !== 'CUSTOM') {
-              setCustomStart('');
-              setCustomEnd('');
-            }
-          }}
-          onCustomDatesChange={(start, end) => {
-            setPreset('CUSTOM');
-            setCustomStart(start);
-            setCustomEnd(end);
-          }}
-          onToggleSeries={handleToggleSeries}
-        />
+        {route === '/history' && (
+          <HistoricalExplorer
+            levels={dataState.levels}
+            preset={preset}
+            customStart={customStart}
+            customEnd={customEnd}
+            activeSeries={activeSeries}
+            onPresetChange={(next) => {
+              setPreset(next);
+              if (next !== 'CUSTOM') {
+                setCustomStart('');
+                setCustomEnd('');
+              }
+            }}
+            onCustomDatesChange={(start, end) => {
+              setPreset('CUSTOM');
+              setCustomStart(start);
+              setCustomEnd(end);
+            }}
+            onToggleSeries={handleToggleSeries}
+          />
+        )}
 
-        <MarketIntelligence onInspectBriefingOnChart={handleJumpToChartWindow} />
+        {route === '/insights' && (
+          <MarketIntelligence onInspectBriefingOnChart={handleJumpToChartWindow} />
+        )}
 
-        <FuelCalculator latestRecord={latestRecord} />
+        {route === '/calculator' && <FuelCalculator latestRecord={latestRecord} />}
 
-        <MechanismAndData
-          status={dataState.status}
-          levels={dataState.levels}
-          lastFetchedAt={dataState.lastFetchedAt}
-          onRefresh={() => void loadData(true)}
-        />
+        {route === '/about' && (
+          <MechanismAndData
+            status={dataState.status}
+            levels={dataState.levels}
+            lastFetchedAt={dataState.lastFetchedAt}
+            onRefresh={() => void loadData(true)}
+          />
+        )}
       </main>
 
-      <Footer />
+      <Footer onNavigate={(next) => navigate(next)} />
     </>
   );
 }

@@ -13,19 +13,21 @@
   --space-3xl: 96px;
   --space-4xl: 144px;
 
-  /* Oversized editorial typography scale (Fraunces 600 roman + DM Sans + IBM Plex Mono) */
+  /* Poster-scale display + Stripe-crisp body typography */
   --text-xs: 0.8125rem;
   --text-sm: 0.875rem;
   --text-md: 1rem;
   --text-lg: 1.1875rem;
   --text-xl: 1.5rem;
-  --text-2xl: 1.95rem;
+  --text-2xl: 2rem;
   --text-3xl: 2.5rem;
+  --text-poster: clamp(4.25rem, 11.5vw, 9.75rem);
+  --text-poster-sub: clamp(1.9rem, 3.2vw, 3.1rem);
   --text-display-s: clamp(1.75rem, 2.3vw + 0.5rem, 2.65rem);
-  --text-display: clamp(3rem, 5.6vw + 1rem, 5.5rem);
-  --text-section: clamp(2.1rem, 2.8vw + 0.85rem, 3.35rem);
+  --text-display: clamp(2.5rem, 4.4vw + 0.8rem, 4.25rem);
+  --text-section: clamp(2rem, 2.6vw + 0.85rem, 3.25rem);
   --text-title: clamp(1.25rem, 0.7vw + 0.9rem, 1.55rem);
-  --text-lead: clamp(1.0625rem, 0.4vw + 0.95rem, 1.28rem);
+  --text-lead: clamp(1.0625rem, 0.35vw + 0.95rem, 1.25rem);
 
   /* Motion tokens */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -35,14 +37,14 @@
   --dur-short: 220ms;
   --dur-long: 420ms;
 
-  /* Grid & layout tokens */
-  --container: 1440px;
-  --gutter: 64px;
+  /* Layout grid tokens */
+  --container: 1360px;
+  --gutter: 56px;
   --gap-columns: 32px;
-  --section-gap-s: 80px;
-  --section-gap: 112px;
-  --section-gap-l: 136px;
-  --nav-height: 68px;
+  --section-gap-s: 72px;
+  --section-gap: 104px;
+  --section-gap-l: 128px;
+  --nav-height: 76px;
 
   /* Z-index layers */
   --z-base: 1;
@@ -54,61 +56,68 @@
   --z-toast: 500;
   --z-tooltip: 600;
 
-  /* Core Brand Palette: Deep Petroleum Green + Crisp Mineral Alabaster + Charcoal + Signal Amber */
-  --color-petrol: oklch(21% 0.044 172);
-  --color-petrol-deep: oklch(16.5% 0.036 172);
-  --color-petrol-raised: oklch(26.5% 0.044 172);
-  --color-petrol-ink: oklch(96.5% 0.006 110);
-  --color-petrol-ink-2: oklch(84% 0.018 165);
-  --color-petrol-muted: oklch(72% 0.022 168);
-  --color-petrol-rule: oklch(32% 0.036 172);
+  /* Vibrant Malaysian Emerald-Forest Hero + Stripe-Crisp Mineral White + Sculptural Charcoal Totem + Butter Gold CTA */
+  --color-emerald: oklch(40% 0.098 158);
+  --color-emerald-deep: oklch(31% 0.082 158);
+  --color-emerald-bright: oklch(46% 0.105 156);
+  --color-emerald-rule: oklch(50% 0.075 158);
+  --color-emerald-ink: oklch(97% 0.012 95);
+  --color-emerald-ink-2: oklch(90% 0.020 130);
 
-  --color-paper: oklch(97.8% 0.004 120);
-  --color-paper-2: oklch(94.4% 0.008 164);
-  --color-paper-3: oklch(90.5% 0.010 164);
-  --color-ink: oklch(16% 0.016 172);
-  --color-ink-2: oklch(33% 0.020 172);
-  --color-muted: oklch(45% 0.022 172);
-  --color-rule: oklch(84% 0.012 168);
+  --color-totem: oklch(17.5% 0.018 162);
+  --color-totem-2: oklch(22.5% 0.022 162);
+  --color-totem-rule: oklch(30% 0.025 162);
+  --color-totem-ink: oklch(96.5% 0.010 95);
+  --color-totem-muted: oklch(74% 0.020 155);
 
-  /* Signal Amber on Petroleum Green, Deep Petroleum on Crisp Alabaster */
-  --color-accent: oklch(81% 0.165 80);
-  --color-accent-2: oklch(86% 0.14 82);
-  --color-accent-ink: oklch(16% 0.032 172);
-  --color-primary-fill: oklch(21% 0.044 172);
-  --color-primary-fill-hover: oklch(27% 0.052 172);
-  --color-primary-ink: oklch(96.5% 0.006 110);
-  --color-focus: oklch(26% 0.065 172);
-  --color-focus-on-dark: oklch(85% 0.155 80);
+  --color-paper: oklch(99% 0.003 140);
+  --color-paper-2: oklch(96% 0.007 156);
+  --color-paper-3: oklch(92% 0.010 156);
+  --color-ink: oklch(16% 0.018 162);
+  --color-ink-2: oklch(35% 0.022 162);
+  --color-muted: oklch(46% 0.022 162);
+  --color-rule: oklch(88% 0.010 158);
 
-  /* Semantic movement colours (always paired with explicit +/- or words) */
+  /* Signal Butter-Gold on Emerald & Deep Emerald on Crisp White */
+  --color-accent: oklch(84% 0.165 88);
+  --color-accent-2: oklch(88% 0.145 90);
+  --color-accent-ink: oklch(16% 0.030 162);
+  --color-primary-fill: oklch(35% 0.090 158);
+  --color-primary-fill-hover: oklch(29% 0.080 158);
+  --color-primary-ink: oklch(98% 0.008 95);
+  --color-focus: oklch(35% 0.10 158);
+  --color-focus-on-dark: oklch(88% 0.155 88);
+
+  /* Semantic movement colours (always paired with explicit +/- sen text) */
   --color-rise: oklch(48% 0.175 28);
-  --color-rise-on-dark: oklch(77% 0.145 36);
-  --color-drop: oklch(38% 0.115 162);
-  --color-drop-on-dark: oklch(82% 0.14 155);
+  --color-rise-on-dark: oklch(78% 0.145 36);
+  --color-drop: oklch(38% 0.115 158);
+  --color-drop-on-dark: oklch(85% 0.145 148);
   --color-error: oklch(47% 0.17 28);
-  --color-success: oklch(38% 0.115 162);
+  --color-success: oklch(38% 0.115 158);
 
-  /* Data visualisation series strokes (harmonised with petroleum green, amber, vermilion, charcoal) */
-  --chart-ron95: oklch(28% 0.068 172);
-  --chart-budi95: oklch(45% 0.125 152);
+  /* Data visualisation series strokes */
+  --chart-ron95: oklch(36% 0.095 158);
+  --chart-budi95: oklch(52% 0.135 144);
   --chart-skps: oklch(52% 0.085 192);
-  --chart-ron97: oklch(50% 0.175 28);
-  --chart-diesel: oklch(26% 0.038 242);
-  --chart-east: oklch(56% 0.135 72);
+  --chart-ron97: oklch(51% 0.18 28);
+  --chart-diesel: oklch(25% 0.038 242);
+  --chart-east: oklch(58% 0.14 74);
   --chart-budidiesel: oklch(46% 0.095 210);
-  --chart-skds: oklch(47% 0.035 168);
+  --chart-skds: oklch(47% 0.035 162);
 
-  /* Typography tokens (zero italic) */
-  --font-display: "Fraunces", Georgia, serif;
+  /* Typography tokens */
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-body: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-outlier: "IBM Plex Mono", ui-monospace, monospace;
-  --tracking-display: -0.025em;
-  --display-weight: 600;
+  --tracking-display: -0.035em;
+  --display-weight: 800;
 
-  /* Surface geometry */
+  /* Geometry */
+  --radius-btn: 10px;
+  --radius-totem: 16px;
   --radius-card: 0px;
   --radius-pill: 999px;
   --rule-hair: 1px;
-  --shadow-card: none;
+  --shadow-totem: 0 24px 60px oklch(15% 0.04 158 / 0.34);
 }

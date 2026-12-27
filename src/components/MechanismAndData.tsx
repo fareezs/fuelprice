@@ -20,19 +20,18 @@ export function MechanismAndData({
   const latestDate = levels[levels.length - 1]?.date ?? null;
 
   return (
-    <section
-      id="about"
-      className="section section--compact surface-petrol"
-      aria-labelledby="about-heading"
-    >
-      <div className="container">
-        <div className="section-head">
-          <h2 id="about-heading">How Malaysia sets prices and where the data comes from</h2>
-          <p className="lead hero__lead">
-            Every figure on Fuel Intelligence pulls directly from Malaysia’s official OpenDOSM Data
-            Catalogue without hardcoded rates or invented metrics.
+    <>
+      <section className="page-banner" aria-labelledby="about-heading">
+        <div className="container page-banner__grid">
+          <h1 id="about-heading">Pricing mechanism and data</h1>
+          <p className="lead page-banner__lead">
+            How Malaysia sets weekly fuel ceilings from official OpenDOSM records.
           </p>
         </div>
+      </section>
+
+      <section id="about" className="section" aria-label="Pricing mechanism and OpenDOSM provenance">
+        <div className="container">
 
         <div className="about-grid">
           <div className="mechanism-accordion">
@@ -133,6 +132,7 @@ export function MechanismAndData({
           </aside>
         </div>
       </div>
-    </section>
+      </section>
+    </>
   );
 }

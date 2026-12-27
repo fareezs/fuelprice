@@ -99,15 +99,18 @@ export function FuelCalculator({ latestRecord }: FuelCalculatorProps) {
   ]);
 
   return (
-    <section id="calculator" className="section" aria-labelledby="calculator-heading">
-      <div className="container">
-        <div className="section-head">
-          <h2 id="calculator-heading">Estimate your real fuel spend</h2>
-          <p className="lead section-head__lead">
-            Uses live OpenDOSM rates across all eight tiers and automatically applies Malaysia’s
-            300-litre monthly BUDI95 cap.
+    <>
+      <section className="page-banner" aria-labelledby="calculator-heading">
+        <div className="container page-banner__grid">
+          <h1 id="calculator-heading">Estimate your real fuel spend</h1>
+          <p className="lead page-banner__lead">
+            Live OpenDOSM rates with Malaysia’s 300-litre monthly BUDI95 cap.
           </p>
         </div>
+      </section>
+
+      <section id="calculator" className="section" aria-label="Fuel cost calculator">
+        <div className="container">
 
         {!latestRecord ? (
           <div className="state-panel">
@@ -413,6 +416,7 @@ export function FuelCalculator({ latestRecord }: FuelCalculatorProps) {
           </div>
         )}
       </div>
-    </section>
+      </section>
+    </>
   );
 }

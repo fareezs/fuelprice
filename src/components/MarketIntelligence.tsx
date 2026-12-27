@@ -22,15 +22,18 @@ export function MarketIntelligence({ onInspectBriefingOnChart }: MarketIntellige
   }, [selectedCategory]);
 
   return (
-    <section id="insights" className="section section--mineral" aria-labelledby="insights-heading">
-      <div className="container">
-        <div className="section-head">
-          <h2 id="insights-heading">Why Malaysian fuel prices move</h2>
-          <p className="lead section-head__lead">
-            Separating domestic subsidy reforms from international crude shocks using verified
-            World Bank, IEA, and Ministry of Finance records.
+    <>
+      <section className="page-banner" aria-labelledby="insights-heading">
+        <div className="container page-banner__grid">
+          <h1 id="insights-heading">Why Malaysian fuel prices move</h1>
+          <p className="lead page-banner__lead">
+            Verified World Bank, IEA, and Ministry of Finance market briefings.
           </p>
         </div>
+      </section>
+
+      <section id="insights" className="section" aria-label="Editorial analysis and verified briefings">
+        <div className="container">
 
         <article className="editorial-feature" aria-labelledby="feature-story-heading">
           <div className="editorial-feature__copy">
@@ -149,6 +152,7 @@ export function MarketIntelligence({ onInspectBriefingOnChart }: MarketIntellige
           })}
         </ol>
       </div>
-    </section>
+      </section>
+    </>
   );
 }
