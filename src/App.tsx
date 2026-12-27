@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { EraScrubber } from './components/EraScrubber';
 import { Footer } from './components/Footer';
 import { FuelCalculator } from './components/FuelCalculator';
 import { Header } from './components/Header';
@@ -37,9 +36,7 @@ function parseInitialUrlParams(): {
         : '3Y';
 
   const parsedSeries = rawSeries
-    ? rawSeries
-        .split(',')
-        .filter((k): k is SeriesKey => k in SERIES_MAP)
+    ? rawSeries.split(',').filter((k): k is SeriesKey => k in SERIES_MAP)
     : [];
 
   return {
@@ -66,13 +63,6 @@ export function App() {
   const [customStart, setCustomStart] = useState<string>(initialParams.from);
   const [customEnd, setCustomEnd] = useState<string>(initialParams.to);
   const [activeSeries, setActiveSeries] = useState<SeriesKey[]>(initialParams.series);
-
-  const [themeMode, setThemeMode] = useState<'light' | 'dark'>(() => {
-    if (typeof document !== 'undefined' && document.documentElement.dataset.mode === 'dark') {
-      return 'dark';
-    }
-    return 'light';
-  });
 
   const loadData = useCallback(async (forceRefresh = false, signal?: AbortSignal) => {
     setDataState((prev) => ({
@@ -107,17 +97,6 @@ export function App() {
     return () => controller.abort();
   }, [loadData]);
 
-  const handleToggleTheme = () => {
-    const next = themeMode === 'dark' ? 'light' : 'dark';
-    setThemeMode(next);
-    document.documentElement.dataset.mode = next;
-    try {
-      localStorage.setItem('rl-theme-mode', next);
-    } catch {
-      // Ignore storage failures in restricted contexts.
-    }
-  };
-
   const snapshot = useMemo(
     () => buildWeeklySnapshot(dataState.levels, dataState.weeklyChanges),
     [dataState.levels, dataState.weeklyChanges],
@@ -149,14 +128,7 @@ export function App() {
 
   return (
     <>
-      <Header
-        status={dataState.status}
-        latestDate={snapshot?.latestDate ?? null}
-        lastFetchedAt={dataState.lastFetchedAt}
-        themeMode={themeMode}
-        onToggleTheme={handleToggleTheme}
-        onRefresh={() => void loadData(true)}
-      />
+      <Header />
 
       <main id="main-content">
         <HeroOverview
@@ -166,17 +138,6 @@ export function App() {
           errorMessage={dataState.errorMessage}
           onRetry={() => void loadData(true)}
         />
-
-        <div className="organic-contour organic-contour--from-hedge" aria-hidden="true">
-          <svg viewBox="0 0 1440 28" preserveAspectRatio="none" width="1440" height="28">
-            <path
-              d="M0,0 L1440,0 L1440,10 C1120,28 740,2 380,18 C180,26 70,12 0,16 Z"
-              fill="var(--color-hedge)"
-            />
-          </svg>
-        </div>
-
-        <EraScrubber levels={dataState.levels} onInspectEra={handleJumpToChartWindow} />
 
         <HistoricalExplorer
           levels={dataState.levels}

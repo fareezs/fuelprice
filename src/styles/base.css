@@ -22,13 +22,13 @@ body {
   color: var(--color-ink);
   font-family: var(--font-body);
   font-size: var(--text-md);
-  line-height: 1.6;
+  line-height: 1.58;
   -webkit-font-smoothing: antialiased;
-  caret-color: var(--color-accent-deep);
+  caret-color: var(--color-primary-fill);
 }
 
 ::selection {
-  background: color-mix(in oklab, var(--color-accent) 30%, transparent);
+  background: color-mix(in oklab, var(--color-accent) 36%, transparent);
   color: var(--color-ink);
 }
 
@@ -41,7 +41,7 @@ a {
   color: inherit;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
-  text-decoration-color: var(--color-accent-deep);
+  text-decoration-color: var(--color-primary-fill);
 }
 
 a[href],
@@ -72,34 +72,37 @@ h4 {
   margin: 0;
   font-family: var(--font-display);
   font-weight: var(--display-weight);
+  font-style: normal;
   font-synthesis: none;
+  font-variation-settings: "opsz" 144, "SOFT" 15, "WONK" 0;
   letter-spacing: var(--tracking-display);
-  line-height: 1.08;
+  line-height: 1.02;
   overflow-wrap: break-word;
   min-width: 0;
   text-wrap: balance;
 }
 
 h1 {
-  max-width: 20ch;
+  max-width: 15ch;
   font-size: var(--text-display);
 }
 
 h2 {
-  max-width: 30ch;
+  max-width: 24ch;
   font-size: var(--text-section);
+  line-height: 1.06;
 }
 
 h3 {
-  max-width: 40ch;
+  max-width: 36ch;
   font-size: var(--text-title);
-  line-height: 1.22;
+  line-height: 1.2;
 }
 
 .lead {
   font-size: var(--text-lead);
-  line-height: 1.5;
-  max-width: 56ch;
+  line-height: 1.48;
+  max-width: 50ch;
 }
 
 p {
@@ -108,7 +111,7 @@ p {
 }
 
 p:not([class]) {
-  max-width: 65ch;
+  max-width: 64ch;
 }
 
 img,
@@ -176,9 +179,9 @@ th.num {
 @media (max-width: 60rem) {
   :root {
     --gutter: 24px;
-    --section-gap-s: 64px;
-    --section-gap: 80px;
-    --section-gap-l: 96px;
+    --section-gap-s: 56px;
+    --section-gap: 72px;
+    --section-gap-l: 88px;
     --gap-columns: 24px;
   }
 }
@@ -187,8 +190,8 @@ th.num {
   :root {
     --gutter: 16px;
     --section-gap-s: 48px;
-    --section-gap: 64px;
-    --section-gap-l: 72px;
+    --section-gap: 56px;
+    --section-gap-l: 64px;
     --gap-columns: 16px;
     --nav-height: 60px;
   }

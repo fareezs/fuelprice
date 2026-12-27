@@ -2,23 +2,33 @@ export function Footer() {
   return (
     <footer className="site-footer">
       <div className="container">
-        <div className="site-footer__mast">Ringgit &amp; Liter</div>
-        <div className="site-footer__bottom">
+        <div className="site-footer__mast">Fuel Intelligence</div>
+        <div className="site-footer__row">
           <nav className="site-footer__links" aria-label="Footer navigation">
             <a href="#overview">Overview</a>
-            <a href="#history">Historical explorer</a>
-            <a href="#intelligence">Market intelligence</a>
-            <a href="#calculator">Fuel cost calculator</a>
-            <a href="#mechanism">Pricing mechanism</a>
-            <a href="#about-data">Data provenance</a>
+            <a href="#history">History</a>
+            <a href="#insights">Insights</a>
+            <a href="#calculator">Calculator</a>
+            <a href="#about">About</a>
           </nav>
 
-          <p className="site-footer__attribution">
-            Fuel price series sourced directly from Malaysia’s Ministry of Finance via the official
-            OpenDOSM Data Catalogue API (data.gov.my). Editorial briefings cite verified primary
-            releases from the World Bank, International Energy Agency, and Ministry of Finance
-            Malaysia.
-          </p>
+          <div className="site-footer__credits">
+            <p>
+              Weekly fuel series sourced live from the Ministry of Finance Malaysia via OpenDOSM (
+              <a
+                href="https://data.gov.my/data-catalogue/fuelprice"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                data.gov.my
+              </a>
+              ). Market briefings link directly to verified World Bank, IEA, and MOF publications.
+            </p>
+            <p>
+              Photography via Wikimedia Commons: refinery at blue hour by W.carter (CC BY-SA 4.0)
+              and offshore oil tanker by ImagePerson (CC BY 4.0).
+            </p>
+          </div>
         </div>
       </div>
     </footer>

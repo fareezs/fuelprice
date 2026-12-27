@@ -16,7 +16,7 @@ interface HeroOverviewProps {
   onRetry: () => void;
 }
 
-const MOTORIST_KEYS: SeriesKey[] = [
+const CORE_KEYS: SeriesKey[] = [
   'ron95_budi95',
   'ron95',
   'ron97',
@@ -24,16 +24,7 @@ const MOTORIST_KEYS: SeriesKey[] = [
   'diesel_budi',
 ];
 
-const ALL_KEYS: SeriesKey[] = [
-  'ron95_budi95',
-  'ron95',
-  'ron95_skps',
-  'ron97',
-  'diesel',
-  'diesel_eastmsia',
-  'diesel_budi',
-  'diesel_skds',
-];
+const EXTRA_KEYS: SeriesKey[] = ['ron95_skps', 'diesel_eastmsia', 'diesel_skds'];
 
 export function HeroOverview({
   status,
@@ -42,49 +33,76 @@ export function HeroOverview({
   errorMessage,
   onRetry,
 }: HeroOverviewProps) {
-  const [showAllTiers, setShowAllTiers] = useState(false);
-  const visibleKeys = showAllTiers ? ALL_KEYS : MOTORIST_KEYS;
+  const [showExtraTiers, setShowExtraTiers] = useState(false);
+
+  const feedLabel =
+    status === 'live' && snapshot
+      ? `Live MOF release: ${formatDisplayDate(snapshot.latestDate)}`
+      : status === 'cached' && snapshot
+        ? `Cached OpenDOSM snapshot: ${formatDisplayDate(snapshot.latestDate)}`
+        : status === 'loading'
+          ? 'Syncing official OpenDOSM feed…'
+          : 'OpenDOSM feed unavailable';
 
   return (
-    <section id="overview" className="hero surface-hedge" aria-labelledby="hero-heading">
-      <div className="container hero__grid">
-        <div className="hero__copy">
-          <h1 id="hero-heading">Malaysia’s fuel prices, explained beyond the pump.</h1>
+    <section id="overview" className="hero surface-petrol" aria-labelledby="hero-heading">
+      <div className="container">
+        <div className="hero__top">
+          <div className="hero__copy">
+            <h1 id="hero-heading">Malaysia’s fuel prices, decoded.</h1>
 
-          <p className="lead hero__lead">
-            {snapshot
-              ? snapshot.editorialSummary
-              : 'Live weekly Ministry of Finance retail rates paired with nine years of subsidy policy breaks and global oil market context.'}
-          </p>
+            <p className="lead hero__lead">
+              Track weekly Malaysian pump prices and the forces behind energy costs.
+            </p>
 
-          <div className="hero__actions">
-            <a href="#history" className="btn btn--primary">
-              Inspect historical chart
-            </a>
-            <a href="#calculator" className="btn btn--secondary">
-              Estimate monthly spend
-            </a>
+            <div className="hero__actions">
+              <a href="#history" className="btn btn--primary">
+                Explore price history
+              </a>
+              <a href="#calculator" className="btn btn--secondary">
+                Calculate spend
+              </a>
+            </div>
+
+            <div className="hero__status-line" role="status" aria-live="polite">
+              <span>{feedLabel}</span>
+              <span>Source: Ministry of Finance via data.gov.my</span>
+            </div>
           </div>
 
-          <p className="hero__source-note">
-            Official Ministry of Finance data via OpenDOSM (<a href="#about-data">verify source and cache rules</a>).
-            {warningMessage ? ` ${warningMessage}` : ''}
-          </p>
+          <figure className="hero__media">
+            <img
+              src="/images/hero-refinery-bluehour.jpg"
+              alt="Coastal oil refinery storage tanks and tanker illuminated at blue hour across calm water"
+              width={1280}
+              height={800}
+              fetchPriority="high"
+              className="hero__img"
+            />
+            <figcaption className="hero__caption">
+              Refined petroleum benchmarks (MOPS) and fiscal policy set Malaysia’s weekly pump
+              prices.
+            </figcaption>
+          </figure>
         </div>
 
-        <div className="pump-ledger" aria-label="Latest official weekly retail fuel prices">
+        <div className="live-strip" aria-label="Latest weekly official fuel prices">
           {status === 'loading' && !snapshot ? (
-            <div className="state-panel state-panel--on-hedge" role="status" aria-live="polite">
-              <p className="pump-ledger__title">Loading official weekly pump rates…</p>
-              <p className="pump-ledger__fuel-note">
-                Requesting the latest release from api.data.gov.my/data-catalogue?id=fuelprice.
-              </p>
+            <div className="live-strip__grid" aria-busy="true" aria-label="Loading weekly prices">
+              {CORE_KEYS.map((key) => (
+                <div key={key} className="live-strip__cell">
+                  <span className="skeleton-bar" />
+                  <span className="skeleton-bar skeleton-bar--price" />
+                  <span className="skeleton-bar" />
+                </div>
+              ))}
             </div>
           ) : status === 'error' && !snapshot ? (
-            <div className="state-panel state-panel--on-hedge state-panel--error" role="alert">
-              <p className="pump-ledger__title">Live OpenDOSM data could not be loaded</p>
-              <p className="pump-ledger__fuel-note">
-                {errorMessage || 'The government API did not respond and no cached snapshot is stored in this browser.'}
+            <div className="state-panel state-panel--on-petrol state-panel--error" role="alert">
+              <p className="live-strip__label">Live OpenDOSM data could not be loaded</p>
+              <p>
+                {errorMessage ||
+                  'Unable to reach api.data.gov.my and no locally cached snapshot exists in this browser.'}
               </p>
               <button type="button" className="btn btn--primary btn--compact" onClick={onRetry}>
                 Retry official feed
@@ -92,68 +110,81 @@ export function HeroOverview({
             </div>
           ) : snapshot ? (
             <>
-              <div className="pump-ledger__header">
-                <h2 className="pump-ledger__title">Weekly retail rates</h2>
-                <span className="pump-ledger__date">
-                  Effective {formatDisplayDate(snapshot.latestDate)}
-                </span>
-              </div>
-
-              <ul className="pump-ledger__rows">
-                {visibleKeys.map((key) => {
+              <div className="live-strip__grid">
+                {CORE_KEYS.map((key) => {
                   const meta = SERIES_MAP[key];
                   const item = snapshot.items[key];
-                  const isFeatured = key === 'ron95_budi95';
+                  const isBudi = key === 'ron95_budi95';
                   const deltaClass =
                     item.delta !== null && item.delta > 0
-                      ? 'pump-ledger__delta--up'
+                      ? 'live-strip__delta--up'
                       : item.delta !== null && item.delta < 0
-                        ? 'pump-ledger__delta--down'
+                        ? 'live-strip__delta--down'
                         : '';
 
                   return (
-                    <li key={key} className="pump-ledger__row">
-                      <div className="pump-ledger__fuel">
-                        <span className="pump-ledger__fuel-name">{meta.label}</span>
-                        <span className="pump-ledger__fuel-note">{meta.description}</span>
-                      </div>
-
+                    <div key={key} className="live-strip__cell">
+                      <span className="live-strip__label">{meta.shortLabel}</span>
                       <span
-                        className={`pump-ledger__price num ${
-                          isFeatured ? 'pump-ledger__price--featured' : ''
+                        className={`live-strip__price num ${
+                          isBudi ? 'live-strip__price--accent' : ''
                         }`}
                       >
                         {formatRM(item.current)}
                       </span>
-
-                      <span className={`pump-ledger__delta num ${deltaClass}`}>
-                        {formatDeltaSen(item.delta)}
+                      <span className={`live-strip__delta ${deltaClass}`}>
+                        {formatDeltaSen(item.delta)} vs prior week
                       </span>
-                    </li>
+                    </div>
                   );
                 })}
-              </ul>
+              </div>
 
-              <div className="pump-ledger__footer">
+              {showExtraTiers && (
+                <div className="live-strip__extra" aria-label="Additional official subsidy and regional tiers">
+                  {EXTRA_KEYS.map((key) => {
+                    const meta = SERIES_MAP[key];
+                    const item = snapshot.items[key];
+                    const deltaClass =
+                      item.delta !== null && item.delta > 0
+                        ? 'live-strip__delta--up'
+                        : item.delta !== null && item.delta < 0
+                          ? 'live-strip__delta--down'
+                          : '';
+
+                    return (
+                      <div key={key} className="live-strip__cell">
+                        <span className="live-strip__label">{meta.label}</span>
+                        <span className="live-strip__price num">{formatRM(item.current)}</span>
+                        <span className={`live-strip__delta ${deltaClass}`}>
+                          {formatDeltaSen(item.delta)} vs prior week
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              <div className="live-strip__foot">
                 <span>
-                  Compared against {snapshot.previousDate ? formatDisplayDate(snapshot.previousDate) : 'previous week'} (per litre)
+                  {snapshot.editorialSummary}
+                  {warningMessage ? ` ${warningMessage}` : ''}
                 </span>
-                <button
-                  type="button"
-                  className="btn btn--secondary btn--compact"
-                  onClick={() => setShowAllTiers((prev) => !prev)}
-                  aria-expanded={showAllTiers}
-                >
-                  {showAllTiers ? 'Show 5 core tiers' : 'Show all 8 official tiers'}
-                </button>
+                <div className="live-strip__foot-actions">
+                  <button
+                    type="button"
+                    className="btn btn--secondary btn--compact"
+                    onClick={() => setShowExtraTiers((prev) => !prev)}
+                    aria-expanded={showExtraTiers}
+                  >
+                    {showExtraTiers ? 'Hide regional & commercial tiers' : 'All 8 official tiers'}
+                  </button>
+                </div>
               </div>
             </>
           ) : (
-            <div className="state-panel state-panel--on-hedge">
-              <p className="pump-ledger__title">No fuel price rows available</p>
-              <p className="pump-ledger__fuel-note">
-                The API returned an empty dataset. Retry to request the latest weekly table.
-              </p>
+            <div className="state-panel state-panel--on-petrol">
+              <p>No fuel price records were returned by OpenDOSM.</p>
               <button type="button" className="btn btn--primary btn--compact" onClick={onRetry}>
                 Reload dataset
               </button>

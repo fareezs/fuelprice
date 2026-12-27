@@ -1,6 +1,6 @@
-# Ringgit & Liter: Malaysia Fuel Price Intelligence
+# Fuel Intelligence: Malaysia’s Fuel Prices, Decoded
 
-A digital financial-editorial web application that turns Malaysia's official weekly OpenDOSM petroleum dataset (`data.gov.my`) into live pump guidance, nine-year historical visual analysis, evidence-graded global oil market intelligence, and a subsidy-aware personal fuel cost calculator.
+An independently art-directed digital publication and data intelligence platform powered live by Malaysia’s official OpenDOSM petroleum dataset (`data.gov.my`). Track weekly RON95, BUDI95, RON97, and diesel rates, explore nine years of historical price movements, separate domestic subsidy reforms from global oil shocks, and model personal monthly fuel budgets.
 
 ## Live Data Source
 
@@ -28,23 +28,21 @@ Detailed personas and user flows are documented in [docs/01-ux-research-and-stra
 
 ## 3. Design Decisions, Hedgerow Inspiration, and Hallmark Integration
 
-### Enhanced Hedgerow Visual Identity
-Rather than defaulting to a generic SaaS dashboard or purple-blue gradient template, Ringgit & Liter draws from **Hedgerow** (both [Hallmark's Hedgerow material](https://github.com/Nutlope/hallmark) and organic editorial storytelling patterns) and adapts it to a Malaysian financial publication:
+### Editorial Petroleum Colour Identity & Typography
+Fuel Intelligence replaces generic AI SaaS templates and beige backgrounds with a disciplined financial-publication visual system verified by **Hallmark v2.0.0** (`sloplint: clean. 0 FAIL, 0 REFLEX, 0 WARN across 13 file(s)`):
 
-- **Colour System (OKLCH, Dual-Mode Parity):** Deep leaf-green (`oklch(24% 0.052 158)`) anchors the masthead, hero, and provenance band, flowing across a subtle organic contour divider into warm ivory reading paper (`oklch(95% 0.016 88)`) for extended charts, briefings, and calculators. Chartreuse (`oklch(87% 0.19 118)`) acts as the focused signal on dark hedge surfaces, paired with deep moss (`oklch(39% 0.105 142)`) on warm ivory. A working **Ivory paper / Deep hedge** toggle re-derives every token cleanly in OKLCH.
-- **Typography:** High-contrast editorial serif **Prata** (400) for headlines and tabular pump numerals (`font-variant-numeric: lining-nums tabular-nums`), paired with humanist sans **Manrope** (400, 500, 700) for readable prose and sentence-case untracked labels, and **IBM Plex Mono** strictly as the single outlier face for API identifiers and dataset column keys.
-- **Surface Discipline:** Follows a flat editorial surface ladder (whitespace, 1px `--color-rule` hairlines, tinted paper bands) with zero nested cards, zero eyebrows above headings, zero tracked-caps labels, and handcrafted inline SVG charts.
+- **Colour System (OKLCH):** Deep Petroleum Green (`oklch(21% 0.044 172)`) anchors the masthead, hero, and About/Provenance band, paired with Crisp Mineral Alabaster (`oklch(97.8% 0.004 120)`), Deep Charcoal Ink (`oklch(16% 0.016 172)`), Signal Amber (`oklch(81% 0.165 80)`), and vermilion/emerald semantic price-movement indicators.
+- **Typography (Zero Italic, Zero Eyebrow):** Oversized **Fraunces 600 roman** (`opsz 144`) for headlines and large tabular pump numerals, paired with **DM Sans** (400, 500, 700) for clean editorial prose and controls, and **IBM Plex Mono** exclusively for API identifiers.
+- **Minimal Chrome & Concise Copy:** Single-row header with three primary links (`Overview`, `Insights`, `About`) plus one CTA (`Calculate spend`), and a **54.6% copy reduction** (from 2,828 to 1,283 visible words) documented in [docs/06-redesign-before-and-after.md](docs/06-redesign-before-and-after.md).
+- **Licensed Documentary Photography:** Nano Banana 3 returned `HTTP 503` server capacity unavailable during image generation, so two openly licensed Wikimedia Commons documentary photographs were selected and attributed in the footer (`W.carter`, CC BY-SA 4.0; `ImagePerson`, CC BY 4.0).
 
-### Hallmark Design Skill Usage and Audit Status
-- **Investigation and Integration:** The [Nutlope/hallmark](https://github.com/Nutlope/hallmark) repository (`v2.0.0`) was cloned, studied (`SKILL.md`, `references/themes/hedgerow.md`, `references/gates.md`, `references/data-viz.md`, `references/dark-mode.md`), and used directly via its CLI scripts (`theme.mjs scaffold hedgerow`, `theme.mjs draw --material product --job try --theme hedgerow` -> seed `4d9d37`). Because this workstation does not use Claude Code, Codex, Cursor, or OpenCode global harness directories (`install.mjs --dry-run` confirmed no harness directory present), Hallmark's scripts and `sloplint.mjs` linter were executed directly via Node against the project rather than falsely claiming global plugin installation.
-- **Automated Hallmark Audit Result:** Running `node scripts/sloplint.mjs index.html src --genre editorial` produced `0 FAIL, 1 REFLEX, 9 WARN` on the first pass and **`sloplint: clean. 0 FAIL, 0 REFLEX, 0 WARN across 14 file(s)`** after refinements.
-
-Full design deliverables live in `docs/`:
+Full UX, design-system, QA, and before-and-after deliverables live in `docs/`:
 - [01-ux-research-and-strategy.md](docs/01-ux-research-and-strategy.md)
 - [02-user-flows-and-ia.md](docs/02-user-flows-and-ia.md)
-- [03-wireframes-and-prototypes.md](docs/03-wireframes-and-prototypes.md) (low-fidelity structural wireframes; Figma is not installed in this environment and is not falsely claimed)
+- [03-wireframes-and-prototypes.md](docs/03-wireframes-and-prototypes.md)
 - [04-design-system.md](docs/04-design-system.md)
 - [05-qa-and-testing-report.md](docs/05-qa-and-testing-report.md)
+- [06-redesign-before-and-after.md](docs/06-redesign-before-and-after.md) (with before/after screenshots in `docs/screenshots/`)
 
 ## 4. Information Architecture
 

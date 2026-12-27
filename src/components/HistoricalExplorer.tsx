@@ -25,17 +25,17 @@ interface HistoricalExplorerProps {
 }
 
 const PRESETS: Array<{ value: DateRangePreset; label: string }> = [
-  { value: '3M', label: '3 months' },
-  { value: '1Y', label: '1 year' },
-  { value: '3Y', label: '3 years' },
-  { value: '5Y', label: '5 years' },
-  { value: 'ALL', label: 'All (since 2017)' },
+  { value: '3M', label: '3M' },
+  { value: '1Y', label: '1Y' },
+  { value: '3Y', label: '3Y' },
+  { value: '5Y', label: '5Y' },
+  { value: 'ALL', label: 'All (2017+)' },
 ];
 
 const COMPARISON_PRESETS = [
   {
     id: 'shock-2022-vs-2026',
-    label: '2022 Ukraine shock vs 2026 Middle East shock',
+    label: '2022 Ukraine shock vs 2026 shock',
     aStart: '2022-03-01',
     aEnd: '2022-09-30',
     bStart: '2026-03-01',
@@ -43,19 +43,11 @@ const COMPARISON_PRESETS = [
   },
   {
     id: 'diesel-pre-vs-post',
-    label: 'Pre-float diesel (2023) vs post-float (Jun 2024 to May 2025)',
+    label: 'Pre-float vs post-float diesel',
     aStart: '2023-01-01',
     aEnd: '2023-12-31',
     bStart: '2024-06-10',
     bEnd: '2025-05-31',
-  },
-  {
-    id: 'pandemic-vs-latest',
-    label: '2020 pandemic year vs 2026 full year',
-    aStart: '2020-01-01',
-    aEnd: '2020-12-31',
-    bStart: '2026-01-01',
-    bEnd: '2026-12-31',
   },
 ];
 
@@ -80,7 +72,7 @@ export function HistoricalExplorer({
 
   const dateValidationError =
     preset === 'CUSTOM' && customStart && customEnd && customStart > customEnd
-      ? 'Start date must be on or before the end date.'
+      ? 'Start date must be on or before end date.'
       : null;
 
   const filteredLevels = useMemo(() => {
@@ -128,7 +120,6 @@ export function HistoricalExplorer({
     [levels, compareSeries, windowAStart, windowAEnd, windowBStart, windowBEnd],
   );
 
-  // Chart geometry
   const chartW = 1040;
   const chartH = 380;
   const padL = 62;
@@ -173,7 +164,6 @@ export function HistoricalExplorer({
     return padT + plotH - ((val - yMin) / span) * plotH;
   };
 
-  // Build segmented SVG paths so null periods break cleanly without drawing false lines
   const seriesPaths = useMemo(() => {
     return activeSeries.map((key) => {
       const segments: string[] = [];
@@ -202,10 +192,9 @@ export function HistoricalExplorer({
     const n = filteredLevels.length;
     if (n === 0) return [];
     if (n <= 6) return filteredLevels.map((_, i) => i);
-    const count = 6;
     const out: number[] = [];
-    for (let i = 0; i < count; i++) {
-      out.push(Math.round((i / (count - 1)) * (n - 1)));
+    for (let i = 0; i < 6; i++) {
+      out.push(Math.round((i / 5) * (n - 1)));
     }
     return Array.from(new Set(out));
   }, [filteredLevels]);
@@ -230,8 +219,7 @@ export function HistoricalExplorer({
     const rect = event.currentTarget.getBoundingClientRect();
     const relX = ((event.clientX - rect.left) / rect.width) * chartW;
     const ratio = Math.max(0, Math.min(1, (relX - padL) / plotW));
-    const idx = Math.round(ratio * (filteredLevels.length - 1));
-    setHoveredIdx(idx);
+    setHoveredIdx(Math.round(ratio * (filteredLevels.length - 1)));
   };
 
   const handleChartKeyDown = (event: React.KeyboardEvent<SVGSVGElement>) => {
@@ -259,9 +247,9 @@ export function HistoricalExplorer({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    const start = filteredLevels[0].date;
-    const end = filteredLevels[filteredLevels.length - 1].date;
-    link.download = `malaysia-fuelprice-${start}-to-${end}.csv`;
+    link.download = `malaysia-fuelprice-${filteredLevels[0].date}-to-${
+      filteredLevels[filteredLevels.length - 1].date
+    }.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -280,9 +268,9 @@ export function HistoricalExplorer({
     window.history.replaceState(null, '', `?${params.toString()}#history`);
     try {
       await navigator.clipboard.writeText(shareUrl);
-      setShareFeedback('Shareable chart link copied to clipboard.');
+      setShareFeedback('Chart link copied.');
     } catch {
-      setShareFeedback('URL updated in your browser address bar for sharing.');
+      setShareFeedback('URL updated for sharing.');
     }
   };
 
@@ -293,10 +281,10 @@ export function HistoricalExplorer({
     <section id="history" className="section" aria-labelledby="history-heading">
       <div className="container">
         <div className="section-head">
-          <h2 id="history-heading">Weekly fuel price history since 2017</h2>
+          <h2 id="history-heading">Nine years of Malaysian fuel prices</h2>
           <p className="lead section-head__lead">
-            Compare floating market rates against targeted subsidy tiers, inspect structural policy
-            breaks directly on the timeline, and export the exact filtered table.
+            Compare floating grades against targeted subsidies, inspect June 2024 and September
+            2025 policy breaks, or export the filtered series.
           </p>
         </div>
 
@@ -321,7 +309,7 @@ export function HistoricalExplorer({
           <div className="date-inputs">
             <div className="field-group">
               <label htmlFor="history-start-date" className="field-label">
-                From date
+                From
               </label>
               <input
                 id="history-start-date"
@@ -339,7 +327,7 @@ export function HistoricalExplorer({
 
             <div className="field-group">
               <label htmlFor="history-end-date" className="field-label">
-                To date
+                To
               </label>
               <input
                 id="history-end-date"
@@ -361,7 +349,7 @@ export function HistoricalExplorer({
               onClick={handleDownloadCsv}
               disabled={filteredLevels.length === 0}
             >
-              Download CSV
+              Export CSV
             </button>
 
             <button
@@ -370,7 +358,7 @@ export function HistoricalExplorer({
               onClick={handleCopyShareLink}
               disabled={filteredLevels.length === 0}
             >
-              Copy chart link
+              Share chart
             </button>
           </div>
         </div>
@@ -387,7 +375,7 @@ export function HistoricalExplorer({
           </p>
         )}
 
-        <div className="series-legend" role="group" aria-label="Toggle fuel price series">
+        <div className="series-legend" role="group" aria-label="Toggle fuel series">
           {SERIES_CATALOG.map((meta) => {
             const isActive = activeSeries.includes(meta.key);
             return (
@@ -412,18 +400,16 @@ export function HistoricalExplorer({
         <div className="chart-stage">
           {filteredLevels.length === 0 ? (
             <div className="state-panel">
-              <h3>No weekly records match the selected date window</h3>
+              <h3>No weekly records in this range</h3>
               <p>
-                {dateValidationError
-                  ? dateValidationError
-                  : 'Adjust the start and end dates or reset to All (since 2017) to inspect the full OpenDOSM archive.'}
+                {dateValidationError || 'Select a broader date range or reset to the full archive.'}
               </p>
               <button
                 type="button"
                 className="btn btn--primary btn--compact"
                 onClick={() => onPresetChange('ALL')}
               >
-                Reset to full archive
+                Reset to 2017+
               </button>
             </div>
           ) : (
@@ -434,8 +420,8 @@ export function HistoricalExplorer({
                     {inspectedRow ? formatDisplayDate(inspectedRow.date) : ''}
                   </span>
                   <p className="field-helper">
-                    Move cursor across chart, tap, or focus the plot and press Left/Right arrow keys.
-                    {yMin > 0 ? ` Vertical axis starts at RM\u00A0${yMin.toFixed(2)}.` : ''}
+                    Hover, tap, or press Left/Right arrows on chart.
+                    {yMin > 0 ? ` Axis begins at RM\u00A0${yMin.toFixed(2)}.` : ''}
                   </p>
                 </div>
 
@@ -457,140 +443,129 @@ export function HistoricalExplorer({
                 </div>
               </div>
 
-              <div className="chart-svg-wrap">
-                <svg
-                  className="chart-svg"
-                  viewBox={`0 0 ${chartW} ${chartH}`}
-                  width={chartW}
-                  height={chartH}
-                  role="img"
-                  tabIndex={0}
-                  aria-label={`Malaysian weekly retail fuel prices from ${filteredLevels[0].date} to ${filteredLevels[filteredLevels.length - 1].date}`}
-                  onMouseMove={handlePointerInspect}
-                  onClick={handlePointerInspect}
-                  onMouseLeave={() => setHoveredIdx(null)}
-                  onKeyDown={handleChartKeyDown}
-                >
-                  {/* Horizontal hairline gridlines and Y-axis ticks */}
-                  {yTicks.map((tick) => {
-                    const y = yForValue(tick);
-                    return (
-                      <g key={tick}>
-                        <line
-                          x1={padL}
-                          x2={chartW - padR}
-                          y1={y}
-                          y2={y}
-                          className="chart-gridline"
-                        />
-                        <text
-                          x={padL - 10}
-                          y={y + 4}
-                          textAnchor="end"
-                          className="chart-axis-text num"
-                        >
-                          RM {tick.toFixed(2)}
-                        </text>
-                      </g>
-                    );
-                  })}
-
-                  {/* Policy and market milestone vertical reference hairlines */}
-                  {visibleMilestones.map((m) => {
-                    const idx = findNearestIndexForDate(m.date);
-                    const x = xForIndex(idx);
-                    return (
-                      <g key={m.id}>
-                        <line
-                          x1={x}
-                          x2={x}
-                          y1={padT}
-                          y2={padT + plotH}
-                          className="chart-milestone-line"
-                        />
-                        <circle
-                          cx={x}
-                          cy={padT + 8}
-                          r={4}
-                          fill={
-                            m.kind === 'policy'
-                              ? 'var(--color-accent-deep)'
-                              : 'var(--color-rise)'
-                          }
-                        />
-                      </g>
-                    );
-                  })}
-
-                  {/* Multi-series price lines */}
-                  {seriesPaths.map((s) => (
-                    <path
-                      key={s.key}
-                      d={s.d}
-                      fill="none"
-                      stroke={SERIES_MAP[s.key].colorVar}
-                      strokeWidth={s.key === leadSeries ? 2.4 : 1.9}
-                      strokeDasharray={SERIES_MAP[s.key].strokeDash}
-                      strokeLinejoin="round"
-                      strokeLinecap="round"
-                    />
-                  ))}
-
-                  {/* Interactive inspection crosshair and active data points */}
-                  {inspectedIdx !== null && inspectedRow && (
-                    <g>
+              <svg
+                className="chart-svg"
+                viewBox={`0 0 ${chartW} ${chartH}`}
+                width={chartW}
+                height={chartH}
+                role="img"
+                tabIndex={0}
+                aria-label={`Malaysian weekly fuel prices from ${filteredLevels[0].date} to ${filteredLevels[filteredLevels.length - 1].date}`}
+                onMouseMove={handlePointerInspect}
+                onClick={handlePointerInspect}
+                onMouseLeave={() => setHoveredIdx(null)}
+                onKeyDown={handleChartKeyDown}
+              >
+                {yTicks.map((tick) => {
+                  const y = yForValue(tick);
+                  return (
+                    <g key={tick}>
                       <line
-                        x1={xForIndex(inspectedIdx)}
-                        x2={xForIndex(inspectedIdx)}
-                        y1={padT}
-                        y2={padT + plotH}
-                        className="chart-crosshair"
+                        x1={padL}
+                        x2={chartW - padR}
+                        y1={y}
+                        y2={y}
+                        className="chart-gridline"
                       />
-                      {activeSeries.map((key) => {
-                        const val = inspectedRow[key];
-                        if (val === null) return null;
-                        return (
-                          <circle
-                            key={key}
-                            cx={xForIndex(inspectedIdx)}
-                            cy={yForValue(val)}
-                            r={4.5}
-                            fill={SERIES_MAP[key].colorVar}
-                            stroke="var(--color-paper)"
-                            strokeWidth="2"
-                          />
-                        );
-                      })}
-                    </g>
-                  )}
-
-                  {/* X-axis dates */}
-                  {xTickIndices.map((idx) => {
-                    const row = filteredLevels[idx];
-                    if (!row) return null;
-                    return (
                       <text
-                        key={row.date}
-                        x={xForIndex(idx)}
-                        y={chartH - 12}
-                        textAnchor={
-                          idx === 0
-                            ? 'start'
-                            : idx === filteredLevels.length - 1
-                              ? 'end'
-                              : 'middle'
-                        }
+                        x={padL - 10}
+                        y={y + 4}
+                        textAnchor="end"
                         className="chart-axis-text num"
                       >
-                        {formatDisplayDate(row.date)}
+                        RM {tick.toFixed(2)}
                       </text>
-                    );
-                  })}
-                </svg>
-              </div>
+                    </g>
+                  );
+                })}
+
+                {visibleMilestones.map((m) => {
+                  const idx = findNearestIndexForDate(m.date);
+                  const x = xForIndex(idx);
+                  return (
+                    <g key={m.id}>
+                      <line
+                        x1={x}
+                        x2={x}
+                        y1={padT}
+                        y2={padT + plotH}
+                        className="chart-milestone-line"
+                      />
+                      <circle
+                        cx={x}
+                        cy={padT + 8}
+                        r={4}
+                        fill={m.kind === 'policy' ? 'var(--color-petrol)' : 'var(--color-rise)'}
+                      />
+                    </g>
+                  );
+                })}
+
+                {seriesPaths.map((s) => (
+                  <path
+                    key={s.key}
+                    d={s.d}
+                    fill="none"
+                    stroke={SERIES_MAP[s.key].colorVar}
+                    strokeWidth={s.key === leadSeries ? 2.4 : 1.9}
+                    strokeDasharray={SERIES_MAP[s.key].strokeDash}
+                    strokeLinejoin="round"
+                    strokeLinecap="round"
+                  />
+                ))}
+
+                {inspectedIdx !== null && inspectedRow && (
+                  <g>
+                    <line
+                      x1={xForIndex(inspectedIdx)}
+                      x2={xForIndex(inspectedIdx)}
+                      y1={padT}
+                      y2={padT + plotH}
+                      className="chart-crosshair"
+                    />
+                    {activeSeries.map((key) => {
+                      const val = inspectedRow[key];
+                      if (val === null) return null;
+                      return (
+                        <circle
+                          key={key}
+                          cx={xForIndex(inspectedIdx)}
+                          cy={yForValue(val)}
+                          r={4.5}
+                          fill={SERIES_MAP[key].colorVar}
+                          stroke="var(--color-paper)"
+                          strokeWidth="2"
+                        />
+                      );
+                    })}
+                  </g>
+                )}
+
+                {xTickIndices.map((idx) => {
+                  const row = filteredLevels[idx];
+                  if (!row) return null;
+                  return (
+                    <text
+                      key={row.date}
+                      x={xForIndex(idx)}
+                      y={chartH - 12}
+                      textAnchor={
+                        idx === 0
+                          ? 'start'
+                          : idx === filteredLevels.length - 1
+                            ? 'end'
+                            : 'middle'
+                      }
+                      className="chart-axis-text num"
+                    >
+                      {formatDisplayDate(row.date)}
+                    </text>
+                  );
+                })}
+              </svg>
 
               {visibleMilestones.length > 0 && (
-                <div className="milestone-strip" aria-label="Annotated historical milestones in view">
+                <div className="milestone-strip" aria-label="Annotated historical milestones">
                   {visibleMilestones.map((milestone) => {
                     const isSelected = selectedMilestone?.id === milestone.id;
                     return (
@@ -604,9 +579,7 @@ export function HistoricalExplorer({
                           setHoveredIdx(findNearestIndexForDate(milestone.date));
                         }}
                       >
-                        <span>
-                          {formatDisplayDate(milestone.date)}: {milestone.shortTitle}
-                        </span>
+                        {formatDisplayDate(milestone.date)}: {milestone.shortTitle}
                       </button>
                     );
                   })}
@@ -614,50 +587,40 @@ export function HistoricalExplorer({
               )}
 
               {selectedMilestone && (
-                <div className="milestone-callout" role="region" aria-label="Milestone explanation">
+                <div className="milestone-callout" role="region" aria-label="Milestone note">
                   <strong>
                     {selectedMilestone.title} ({formatDisplayDate(selectedMilestone.date)})
                   </strong>
                   <p>{selectedMilestone.description}</p>
-                  <p className="field-helper">
-                    Classification:{' '}
-                    {selectedMilestone.kind === 'policy'
-                      ? 'Domestic government subsidy policy change'
-                      : 'International crude or refined product market movement'}
-                  </p>
                 </div>
               )}
             </>
           )}
         </div>
 
-        {/* Summary Figures Strip for primary selected series */}
-        <div
-          className="figures-strip"
-          aria-label={`Summary metrics for ${SERIES_MAP[leadSeries].label}`}
-        >
+        <div className="figures-strip" aria-label={`Summary for ${SERIES_MAP[leadSeries].shortLabel}`}>
           <div className="figure-cell">
-            <span className="figure-cell__label">{SERIES_MAP[leadSeries].shortLabel} period high</span>
+            <span className="figure-cell__label">{SERIES_MAP[leadSeries].shortLabel} high</span>
             <span className="figure-cell__value num">
               {leadStats.high ? formatRM(leadStats.high.value) : 'N/A'}
             </span>
             <span className="figure-cell__sub">
-              {leadStats.high ? formatDisplayDate(leadStats.high.date) : 'No active rows in range'}
+              {leadStats.high ? formatDisplayDate(leadStats.high.date) : 'Inactive'}
             </span>
           </div>
 
           <div className="figure-cell">
-            <span className="figure-cell__label">{SERIES_MAP[leadSeries].shortLabel} period low</span>
+            <span className="figure-cell__label">{SERIES_MAP[leadSeries].shortLabel} low</span>
             <span className="figure-cell__value num">
               {leadStats.low ? formatRM(leadStats.low.value) : 'N/A'}
             </span>
             <span className="figure-cell__sub">
-              {leadStats.low ? formatDisplayDate(leadStats.low.date) : 'No active rows in range'}
+              {leadStats.low ? formatDisplayDate(leadStats.low.date) : 'Inactive'}
             </span>
           </div>
 
           <div className="figure-cell">
-            <span className="figure-cell__label">Net change across window</span>
+            <span className="figure-cell__label">Window change</span>
             <span className="figure-cell__value num">
               {leadStats.pctChange !== null ? formatPercent(leadStats.pctChange) : 'N/A'}
             </span>
@@ -665,30 +628,27 @@ export function HistoricalExplorer({
               {leadStats.netChange !== null
                 ? `${leadStats.netChange >= 0 ? '+' : '-'}RM\u00A0${Math.abs(
                     leadStats.netChange,
-                  ).toFixed(2)} across ${leadStats.count} weekly releases`
-                : 'Select an active period'}
+                  ).toFixed(2)} (${leadStats.count} wks)`
+                : 'Select range'}
             </span>
           </div>
 
           <div className="figure-cell">
-            <span className="figure-cell__label">Current BUDI95 citizen cushion</span>
+            <span className="figure-cell__label">BUDI95 citizen cushion</span>
             <span className="figure-cell__value figure-cell__value--accent num">
               {currentSubsidySpread !== null ? formatRM(currentSubsidySpread) : 'N/A'}
             </span>
-            <span className="figure-cell__sub">
-              Saved per litre vs floating market RON95
-            </span>
+            <span className="figure-cell__sub">Per litre vs market RON95</span>
           </div>
         </div>
 
-        {/* Interactive Two-Period Comparison Panel */}
-        <div className="comparison-panel">
-          <div className="section-head--stack">
-            <h3>Compare two historical periods</h3>
-            <p className="field-label">
-              Measure how average prices, peaks, and lows differed between any two windows in the
-              official dataset.
-            </p>
+        <details className="comparison-disclosure">
+          <summary className="comparison-disclosure__trigger">
+            <span>Compare two historical periods</span>
+            <span aria-hidden="true">+</span>
+          </summary>
+
+          <div className="comparison-disclosure__body">
             <div className="preset-group">
               {COMPARISON_PRESETS.map((cp) => (
                 <button
@@ -706,173 +666,159 @@ export function HistoricalExplorer({
                 </button>
               ))}
             </div>
-          </div>
 
-          <div className="comparison-controls">
-            <div className="field-group">
-              <label htmlFor="compare-series-select" className="field-label">
-                Fuel series to compare
-              </label>
-              <select
-                id="compare-series-select"
-                className="field-select"
-                value={compareSeries}
-                onChange={(e) => setCompareSeries(e.target.value as SeriesKey)}
-              >
-                {SERIES_CATALOG.map((item) => (
-                  <option key={item.key} value={item.key}>
-                    {item.label}
-                  </option>
-                ))}
-              </select>
+            <div className="comparison-controls">
+              <div className="field-group">
+                <label htmlFor="compare-series-select" className="field-label">
+                  Series
+                </label>
+                <select
+                  id="compare-series-select"
+                  className="field-select"
+                  value={compareSeries}
+                  onChange={(e) => setCompareSeries(e.target.value as SeriesKey)}
+                >
+                  {SERIES_CATALOG.map((item) => (
+                    <option key={item.key} value={item.key}>
+                      {item.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="date-inputs">
+                <div className="field-group">
+                  <label htmlFor="compare-a-start" className="field-label">
+                    Period A start
+                  </label>
+                  <input
+                    id="compare-a-start"
+                    type="date"
+                    className="field-input num"
+                    value={windowAStart}
+                    min={minDatasetDate}
+                    max={maxDatasetDate}
+                    onChange={(e) => setWindowAStart(e.target.value)}
+                  />
+                </div>
+                <div className="field-group">
+                  <label htmlFor="compare-a-end" className="field-label">
+                    Period A end
+                  </label>
+                  <input
+                    id="compare-a-end"
+                    type="date"
+                    className="field-input num"
+                    value={windowAEnd}
+                    min={minDatasetDate}
+                    max={maxDatasetDate}
+                    onChange={(e) => setWindowAEnd(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className="date-inputs">
+                <div className="field-group">
+                  <label htmlFor="compare-b-start" className="field-label">
+                    Period B start
+                  </label>
+                  <input
+                    id="compare-b-start"
+                    type="date"
+                    className="field-input num"
+                    value={windowBStart}
+                    min={minDatasetDate}
+                    max={maxDatasetDate}
+                    onChange={(e) => setWindowBStart(e.target.value)}
+                  />
+                </div>
+                <div className="field-group">
+                  <label htmlFor="compare-b-end" className="field-label">
+                    Period B end
+                  </label>
+                  <input
+                    id="compare-b-end"
+                    type="date"
+                    className="field-input num"
+                    value={windowBEnd}
+                    min={minDatasetDate}
+                    max={maxDatasetDate}
+                    onChange={(e) => setWindowBEnd(e.target.value)}
+                  />
+                </div>
+              </div>
             </div>
 
-            <div className="date-inputs">
-              <div className="field-group">
-                <label htmlFor="compare-a-start" className="field-label">
-                  Period A start
-                </label>
-                <input
-                  id="compare-a-start"
-                  type="date"
-                  className="field-input num"
-                  value={windowAStart}
-                  min={minDatasetDate}
-                  max={maxDatasetDate}
-                  onChange={(e) => setWindowAStart(e.target.value)}
-                />
-              </div>
-              <div className="field-group">
-                <label htmlFor="compare-a-end" className="field-label">
-                  Period A end
-                </label>
-                <input
-                  id="compare-a-end"
-                  type="date"
-                  className="field-input num"
-                  value={windowAEnd}
-                  min={minDatasetDate}
-                  max={maxDatasetDate}
-                  onChange={(e) => setWindowAEnd(e.target.value)}
-                />
-              </div>
-            </div>
-
-            <div className="date-inputs">
-              <div className="field-group">
-                <label htmlFor="compare-b-start" className="field-label">
-                  Period B start
-                </label>
-                <input
-                  id="compare-b-start"
-                  type="date"
-                  className="field-input num"
-                  value={windowBStart}
-                  min={minDatasetDate}
-                  max={maxDatasetDate}
-                  onChange={(e) => setWindowBStart(e.target.value)}
-                />
-              </div>
-              <div className="field-group">
-                <label htmlFor="compare-b-end" className="field-label">
-                  Period B end
-                </label>
-                <input
-                  id="compare-b-end"
-                  type="date"
-                  className="field-input num"
-                  value={windowBEnd}
-                  min={minDatasetDate}
-                  max={maxDatasetDate}
-                  onChange={(e) => setWindowBEnd(e.target.value)}
-                />
-              </div>
+            <div className="data-table-wrap">
+              <table className="editorial-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Metric ({SERIES_MAP[compareSeries].shortLabel})</th>
+                    <th scope="col" className="num">
+                      Period A ({formatDisplayDate(windowAStart)} to {formatDisplayDate(windowAEnd)})
+                    </th>
+                    <th scope="col" className="num">
+                      Period B ({formatDisplayDate(windowBStart)} to {formatDisplayDate(windowBEnd)})
+                    </th>
+                    <th scope="col" className="num">
+                      Difference
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td className="editorial-table__lead-col">Weekly average</td>
+                    <td className="num">{formatRM(comparison.windowA.average)}</td>
+                    <td className="num">{formatRM(comparison.windowB.average)}</td>
+                    <td className="num">
+                      {comparison.avgDiffRM !== null
+                        ? `${comparison.avgDiffRM >= 0 ? '+' : '-'}RM\u00A0${Math.abs(
+                            comparison.avgDiffRM,
+                          ).toFixed(2)} (${formatPercent(comparison.avgDiffPct)})`
+                        : 'N/A'}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="editorial-table__lead-col">Period peak</td>
+                    <td className="num">
+                      {comparison.windowA.high ? formatRM(comparison.windowA.high.value) : 'N/A'}
+                    </td>
+                    <td className="num">
+                      {comparison.windowB.high ? formatRM(comparison.windowB.high.value) : 'N/A'}
+                    </td>
+                    <td className="num">
+                      {comparison.peakDiffRM !== null
+                        ? `${comparison.peakDiffRM >= 0 ? '+' : '-'}RM\u00A0${Math.abs(
+                            comparison.peakDiffRM,
+                          ).toFixed(2)}`
+                        : 'N/A'}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="editorial-table__lead-col">Period low</td>
+                    <td className="num">
+                      {comparison.windowA.low ? formatRM(comparison.windowA.low.value) : 'N/A'}
+                    </td>
+                    <td className="num">
+                      {comparison.windowB.low ? formatRM(comparison.windowB.low.value) : 'N/A'}
+                    </td>
+                    <td className="num">
+                      {comparison.windowA.low && comparison.windowB.low
+                        ? `${
+                            comparison.windowB.low.value - comparison.windowA.low.value >= 0
+                              ? '+'
+                              : '-'
+                          }RM\u00A0${Math.abs(
+                            comparison.windowB.low.value - comparison.windowA.low.value,
+                          ).toFixed(2)}`
+                        : 'N/A'}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </div>
-
-          <div className="data-table-wrap">
-            <table className="editorial-table">
-              <thead>
-                <tr>
-                  <th scope="col">Metric ({SERIES_MAP[compareSeries].shortLabel})</th>
-                  <th scope="col" className="num">
-                    Period A ({formatDisplayDate(windowAStart)} to {formatDisplayDate(windowAEnd)})
-                  </th>
-                  <th scope="col" className="num">
-                    Period B ({formatDisplayDate(windowBStart)} to {formatDisplayDate(windowBEnd)})
-                  </th>
-                  <th scope="col" className="num">
-                    Difference (B minus A)
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td className="editorial-table__lead-col">Weekly average</td>
-                  <td className="num">{formatRM(comparison.windowA.average)}</td>
-                  <td className="num">{formatRM(comparison.windowB.average)}</td>
-                  <td className="num">
-                    {comparison.avgDiffRM !== null
-                      ? `${comparison.avgDiffRM >= 0 ? '+' : '-'}RM\u00A0${Math.abs(
-                          comparison.avgDiffRM,
-                        ).toFixed(2)} (${formatPercent(comparison.avgDiffPct)})`
-                      : 'Insufficient overlap'}
-                  </td>
-                </tr>
-                <tr>
-                  <td className="editorial-table__lead-col">Period peak</td>
-                  <td className="num">
-                    {comparison.windowA.high
-                      ? `${formatRM(comparison.windowA.high.value)} (${formatDisplayDate(
-                          comparison.windowA.high.date,
-                        )})`
-                      : 'Not active'}
-                  </td>
-                  <td className="num">
-                    {comparison.windowB.high
-                      ? `${formatRM(comparison.windowB.high.value)} (${formatDisplayDate(
-                          comparison.windowB.high.date,
-                        )})`
-                      : 'Not active'}
-                  </td>
-                  <td className="num">
-                    {comparison.peakDiffRM !== null
-                      ? `${comparison.peakDiffRM >= 0 ? '+' : '-'}RM\u00A0${Math.abs(
-                          comparison.peakDiffRM,
-                        ).toFixed(2)}`
-                      : 'N/A'}
-                  </td>
-                </tr>
-                <tr>
-                  <td className="editorial-table__lead-col">Period low</td>
-                  <td className="num">
-                    {comparison.windowA.low ? formatRM(comparison.windowA.low.value) : 'Not active'}
-                  </td>
-                  <td className="num">
-                    {comparison.windowB.low ? formatRM(comparison.windowB.low.value) : 'Not active'}
-                  </td>
-                  <td className="num">
-                    {comparison.windowA.low && comparison.windowB.low
-                      ? `${
-                          comparison.windowB.low.value - comparison.windowA.low.value >= 0
-                            ? '+'
-                            : '-'
-                        }RM\u00A0${Math.abs(
-                          comparison.windowB.low.value - comparison.windowA.low.value,
-                        ).toFixed(2)}`
-                      : 'N/A'}
-                  </td>
-                </tr>
-                <tr>
-                  <td className="editorial-table__lead-col">Active weekly records</td>
-                  <td className="num">{comparison.windowA.count} weeks</td>
-                  <td className="num">{comparison.windowB.count} weeks</td>
-                  <td className="num">Official OpenDOSM rows</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
+        </details>
       </div>
     </section>
   );

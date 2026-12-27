@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
   /* Spacing scale (Hallmark Floor 24a) */
   --space-3xs: 2px;
@@ -13,19 +13,19 @@
   --space-3xl: 96px;
   --space-4xl: 144px;
 
-  /* Fluid type scale (Prata display + Manrope body + IBM Plex Mono outlier) */
+  /* Oversized editorial typography scale (Fraunces 600 roman + DM Sans + IBM Plex Mono) */
   --text-xs: 0.8125rem;
   --text-sm: 0.875rem;
   --text-md: 1rem;
   --text-lg: 1.1875rem;
   --text-xl: 1.5rem;
-  --text-2xl: 1.9rem;
-  --text-3xl: 2.4rem;
-  --text-display-s: clamp(1.85rem, 2.8vw + 0.5rem, 3rem);
-  --text-display: clamp(2.35rem, 4.1vw + 0.85rem, 4.35rem);
-  --text-section: clamp(1.95rem, 2.4vw + 0.85rem, 3.1rem);
-  --text-title: clamp(1.25rem, 0.7vw + 0.88rem, 1.55rem);
-  --text-lead: clamp(1.0625rem, 0.35vw + 0.95rem, 1.25rem);
+  --text-2xl: 1.95rem;
+  --text-3xl: 2.5rem;
+  --text-display-s: clamp(1.75rem, 2.3vw + 0.5rem, 2.65rem);
+  --text-display: clamp(3rem, 5.6vw + 1rem, 5.5rem);
+  --text-section: clamp(2.1rem, 2.8vw + 0.85rem, 3.35rem);
+  --text-title: clamp(1.25rem, 0.7vw + 0.9rem, 1.55rem);
+  --text-lead: clamp(1.0625rem, 0.4vw + 0.95rem, 1.28rem);
 
   /* Motion tokens */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -35,13 +35,13 @@
   --dur-short: 220ms;
   --dur-long: 420ms;
 
-  /* Layout grid tokens */
+  /* Grid & layout tokens */
   --container: 1440px;
   --gutter: 64px;
   --gap-columns: 32px;
-  --section-gap-s: 88px;
-  --section-gap: 120px;
-  --section-gap-l: 144px;
+  --section-gap-s: 80px;
+  --section-gap: 112px;
+  --section-gap-l: 136px;
   --nav-height: 68px;
 
   /* Z-index layers */
@@ -54,97 +54,61 @@
   --z-toast: 500;
   --z-tooltip: 600;
 
-  /* Enhanced Hedgerow palette in OKLCH (Default: Warm Ivory Reading Paper + Deep Leaf-Green Editorial Bands) */
-  --color-hedge: oklch(24% 0.052 158);
-  --color-hedge-2: oklch(19.5% 0.045 158);
-  --color-hedge-3: oklch(29.5% 0.050 158);
-  --color-hedge-ink: oklch(93.8% 0.020 88);
-  --color-hedge-ink-2: oklch(83% 0.032 150);
-  --color-hedge-muted: oklch(74% 0.036 150);
-  --color-hedge-rule: oklch(35% 0.048 158);
+  /* Core Brand Palette: Deep Petroleum Green + Crisp Mineral Alabaster + Charcoal + Signal Amber */
+  --color-petrol: oklch(21% 0.044 172);
+  --color-petrol-deep: oklch(16.5% 0.036 172);
+  --color-petrol-raised: oklch(26.5% 0.044 172);
+  --color-petrol-ink: oklch(96.5% 0.006 110);
+  --color-petrol-ink-2: oklch(84% 0.018 165);
+  --color-petrol-muted: oklch(72% 0.022 168);
+  --color-petrol-rule: oklch(32% 0.036 172);
 
-  --color-paper: oklch(95% 0.016 88);
-  --color-paper-2: oklch(91% 0.020 88);
-  --color-paper-3: oklch(87.5% 0.022 88);
-  --color-ink: oklch(22% 0.048 158);
-  --color-ink-2: oklch(34% 0.040 154);
-  --color-muted: oklch(44% 0.038 150);
-  --color-rule: oklch(80% 0.024 98);
+  --color-paper: oklch(97.8% 0.004 120);
+  --color-paper-2: oklch(94.4% 0.008 164);
+  --color-paper-3: oklch(90.5% 0.010 164);
+  --color-ink: oklch(16% 0.016 172);
+  --color-ink-2: oklch(33% 0.020 172);
+  --color-muted: oklch(45% 0.022 172);
+  --color-rule: oklch(84% 0.012 168);
 
-  /* Hedgerow signals: Chartreuse on deep hedge, Deep Moss on warm ivory */
-  --color-accent: oklch(87% 0.19 118);
-  --color-accent-2: oklch(92% 0.13 118);
-  --color-accent-deep: oklch(39% 0.105 142);
-  --color-accent-deep-hover: oklch(32% 0.095 146);
-  --color-accent-ink: oklch(20% 0.050 158);
-  --color-primary-fill: oklch(39% 0.105 142);
-  --color-primary-fill-hover: oklch(32% 0.095 146);
-  --color-primary-ink: oklch(94.8% 0.016 88);
-  --color-focus: oklch(39% 0.12 142);
-  --color-focus-on-dark: oklch(92% 0.14 118);
+  /* Signal Amber on Petroleum Green, Deep Petroleum on Crisp Alabaster */
+  --color-accent: oklch(81% 0.165 80);
+  --color-accent-2: oklch(86% 0.14 82);
+  --color-accent-ink: oklch(16% 0.032 172);
+  --color-primary-fill: oklch(21% 0.044 172);
+  --color-primary-fill-hover: oklch(27% 0.052 172);
+  --color-primary-ink: oklch(96.5% 0.006 110);
+  --color-focus: oklch(26% 0.065 172);
+  --color-focus-on-dark: oklch(85% 0.155 80);
 
-  /* Semantic price movement tokens (always paired with +/- or words) */
-  --color-rise: oklch(46% 0.155 34);
-  --color-rise-on-dark: oklch(78% 0.14 42);
-  --color-drop: oklch(38% 0.11 150);
-  --color-drop-on-dark: oklch(85% 0.16 124);
-  --color-error: oklch(46% 0.16 28);
-  --color-success: oklch(38% 0.11 150);
+  /* Semantic movement colours (always paired with explicit +/- or words) */
+  --color-rise: oklch(48% 0.175 28);
+  --color-rise-on-dark: oklch(77% 0.145 36);
+  --color-drop: oklch(38% 0.115 162);
+  --color-drop-on-dark: oklch(82% 0.14 155);
+  --color-error: oklch(47% 0.17 28);
+  --color-success: oklch(38% 0.115 162);
 
-  /* Data visualisation series tokens (harmonised with Hedgerow moss, ochre, terracotta, slate-pine) */
-  --chart-ron95: oklch(38% 0.105 152);
-  --chart-budi95: oklch(48% 0.125 128);
-  --chart-skps: oklch(54% 0.09 175);
-  --chart-ron97: oklch(48% 0.155 34);
-  --chart-diesel: oklch(32% 0.055 240);
-  --chart-east: oklch(54% 0.12 72);
-  --chart-budidiesel: oklch(46% 0.10 198);
-  --chart-skds: oklch(48% 0.045 145);
+  /* Data visualisation series strokes (harmonised with petroleum green, amber, vermilion, charcoal) */
+  --chart-ron95: oklch(28% 0.068 172);
+  --chart-budi95: oklch(45% 0.125 152);
+  --chart-skps: oklch(52% 0.085 192);
+  --chart-ron97: oklch(50% 0.175 28);
+  --chart-diesel: oklch(26% 0.038 242);
+  --chart-east: oklch(56% 0.135 72);
+  --chart-budidiesel: oklch(46% 0.095 210);
+  --chart-skds: oklch(47% 0.035 168);
 
-  /* Typography tokens */
-  --font-display: "Prata", Georgia, serif;
-  --font-body: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  /* Typography tokens (zero italic) */
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-outlier: "IBM Plex Mono", ui-monospace, monospace;
-  --tracking-display: -0.01em;
-  --display-weight: 400;
+  --tracking-display: -0.025em;
+  --display-weight: 600;
 
   /* Surface geometry */
   --radius-card: 0px;
   --radius-pill: 999px;
   --rule-hair: 1px;
   --shadow-card: none;
-  --shadow-subtle: 0 1px 2px oklch(20% 0.02 158 / 0.06);
-}
-
-/* Full Deep Hedgerow dark mode: OKLCH re-derived parity, never inverted */
-[data-mode="dark"] {
-  color-scheme: dark;
-  --color-paper: oklch(24% 0.052 158);
-  --color-paper-2: oklch(28.5% 0.050 158);
-  --color-paper-3: oklch(33% 0.048 158);
-  --color-ink: oklch(93.8% 0.020 88);
-  --color-ink-2: oklch(83% 0.032 150);
-  --color-muted: oklch(73% 0.036 150);
-  --color-rule: oklch(36% 0.048 158);
-
-  --color-accent-deep: oklch(87% 0.19 118);
-  --color-accent-deep-hover: oklch(92% 0.13 118);
-  --color-primary-fill: oklch(87% 0.19 118);
-  --color-primary-fill-hover: oklch(92% 0.13 118);
-  --color-primary-ink: oklch(20% 0.050 158);
-  --color-focus: oklch(92% 0.14 118);
-
-  --color-rise: oklch(78% 0.14 42);
-  --color-drop: oklch(85% 0.16 124);
-  --color-error: oklch(78% 0.15 32);
-  --color-success: oklch(84% 0.14 134);
-
-  --chart-ron95: oklch(87% 0.18 118);
-  --chart-budi95: oklch(80% 0.13 155);
-  --chart-skps: oklch(78% 0.10 190);
-  --chart-ron97: oklch(78% 0.14 42);
-  --chart-diesel: oklch(82% 0.08 82);
-  --chart-east: oklch(78% 0.12 68);
-  --chart-budidiesel: oklch(76% 0.11 215);
-  --chart-skds: oklch(75% 0.045 150);
 }

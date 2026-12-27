@@ -29,12 +29,13 @@ export function FuelCalculator({ latestRecord }: FuelCalculatorProps) {
     amountText.trim() === '' || Number.isNaN(parsedAmount) || parsedAmount <= 0
       ? 'Enter a positive number greater than zero.'
       : parsedAmount > 50000
-        ? 'Enter a realistic personal or small-fleet figure under 50,000.'
+        ? 'Enter a figure under 50,000.'
         : null;
 
   const efficiencyError =
-    parsedEfficiency !== null && (Number.isNaN(parsedEfficiency) || parsedEfficiency <= 0 || parsedEfficiency > 100)
-      ? 'Fuel economy should be between 1 and 100 km/L, or left blank.'
+    parsedEfficiency !== null &&
+    (Number.isNaN(parsedEfficiency) || parsedEfficiency <= 0 || parsedEfficiency > 100)
+      ? 'Enter between 1 and 100 km/L, or leave blank.'
       : null;
 
   const activeTiers = useMemo(() => {
@@ -43,9 +44,7 @@ export function FuelCalculator({ latestRecord }: FuelCalculatorProps) {
   }, [latestRecord]);
 
   const effectiveTier: SeriesKey =
-    latestRecord && latestRecord[tier] !== null
-      ? tier
-      : activeTiers[0]?.key ?? 'ron95';
+    latestRecord && latestRecord[tier] !== null ? tier : activeTiers[0]?.key ?? 'ron95';
 
   const result = useMemo(() => {
     if (!latestRecord || amountError || efficiencyError) return null;
@@ -74,8 +73,9 @@ export function FuelCalculator({ latestRecord }: FuelCalculatorProps) {
 
   const sensitivityRows = useMemo(() => {
     if (!latestRecord || amountError || efficiencyError) return [];
-    return SENSITIVITY_STEPS.map((delta) => {
-      const calc = calculatePersonalFuelCost(
+    return SENSITIVITY_STEPS.map((delta) => ({
+      delta,
+      calc: calculatePersonalFuelCost(
         {
           tier: effectiveTier,
           inputMode,
@@ -85,42 +85,46 @@ export function FuelCalculator({ latestRecord }: FuelCalculatorProps) {
           shockDeltaRM: delta,
         },
         latestRecord,
-      );
-      return { delta, calc };
-    });
-  }, [latestRecord, amountError, efficiencyError, effectiveTier, inputMode, period, parsedAmount, parsedEfficiency]);
+      ),
+    }));
+  }, [
+    latestRecord,
+    amountError,
+    efficiencyError,
+    effectiveTier,
+    inputMode,
+    period,
+    parsedAmount,
+    parsedEfficiency,
+  ]);
 
   return (
     <section id="calculator" className="section" aria-labelledby="calculator-heading">
       <div className="container">
         <div className="section-head">
-          <h2 id="calculator-heading">Calculate your personal fuel spend</h2>
+          <h2 id="calculator-heading">Estimate your real fuel spend</h2>
           <p className="lead section-head__lead">
-            Select your real subsidy eligibility tier instead of assuming one flat pump price. For
-            BUDI95, monthly consumption above 300 litres automatically splits into the floating
-            market RON95 rate.
+            Uses live OpenDOSM rates across all eight tiers and automatically applies Malaysia’s
+            300-litre monthly BUDI95 cap.
           </p>
         </div>
 
         {!latestRecord ? (
           <div className="state-panel">
-            <h3>Waiting for live OpenDOSM pump rates</h3>
-            <p>
-              The calculator uses the latest official Ministry of Finance prices directly from
-              data.gov.my and does not hardcode fuel rates.
-            </p>
+            <h3>Awaiting live OpenDOSM rates</h3>
+            <p>The calculator loads active Ministry of Finance prices directly from data.gov.my.</p>
           </div>
         ) : (
           <div className="calculator-layout">
             <form
               className="calculator-form"
               onSubmit={(e) => e.preventDefault()}
-              aria-label="Personal fuel cost calculator inputs"
+              aria-label="Personal fuel cost calculator"
               noValidate
             >
               <div className="field-group">
                 <label htmlFor="calc-tier" className="field-label">
-                  Fuel grade and subsidy eligibility
+                  Fuel grade and eligibility tier
                 </label>
                 <select
                   id="calc-tier"
@@ -139,7 +143,7 @@ export function FuelCalculator({ latestRecord }: FuelCalculatorProps) {
 
               <div className="field-group">
                 <span className="field-label" id="calc-mode-label">
-                  Input method
+                  Input mode
                 </span>
                 <div className="segmented-control" role="group" aria-labelledby="calc-mode-label">
                   <button
@@ -169,7 +173,7 @@ export function FuelCalculator({ latestRecord }: FuelCalculatorProps) {
 
               <div className="field-group">
                 <span className="field-label" id="calc-period-label">
-                  Spending cadence
+                  Cadence
                 </span>
                 <div className="segmented-control" role="group" aria-labelledby="calc-period-label">
                   <button
@@ -193,9 +197,7 @@ export function FuelCalculator({ latestRecord }: FuelCalculatorProps) {
 
               <div className="field-group">
                 <label htmlFor="calc-amount" className="field-label">
-                  {inputMode === 'litres'
-                    ? `Estimated ${period} volume (litres)`
-                    : `Estimated ${period} budget (RM)`}
+                  {inputMode === 'litres' ? `${period} volume (litres)` : `${period} budget (RM)`}
                 </label>
                 <input
                   id="calc-amount"
@@ -214,16 +216,13 @@ export function FuelCalculator({ latestRecord }: FuelCalculatorProps) {
                   className={`field-helper ${amountError ? 'field-helper--error' : ''}`}
                   role={amountError ? 'alert' : undefined}
                 >
-                  {amountError ??
-                    (inputMode === 'litres'
-                      ? 'Example: a typical Malaysian compact sedan tank holds 35 to 45 litres.'
-                      : 'Example: RM100 to RM180 per week for regular urban commuting.')}
+                  {amountError ?? 'Typical compact sedan tank: 35 to 45 litres.'}
                 </span>
               </div>
 
               <div className="field-group">
                 <label htmlFor="calc-efficiency" className="field-label">
-                  Vehicle fuel economy in km/L (optional)
+                  Vehicle economy in km/L (optional)
                 </label>
                 <input
                   id="calc-efficiency"
@@ -232,7 +231,7 @@ export function FuelCalculator({ latestRecord }: FuelCalculatorProps) {
                   min="1"
                   max="100"
                   step="0.5"
-                  placeholder="Leave blank if unknown"
+                  placeholder="Optional"
                   className="field-input num"
                   value={efficiencyText}
                   onChange={(e) => setEfficiencyText(e.target.value)}
@@ -244,19 +243,19 @@ export function FuelCalculator({ latestRecord }: FuelCalculatorProps) {
                   className={`field-helper ${efficiencyError ? 'field-helper--error' : ''}`}
                   role={efficiencyError ? 'alert' : undefined}
                 >
-                  {efficiencyError ?? 'Used to estimate monthly driving distance in kilometres.'}
+                  {efficiencyError ?? 'Estimates monthly driving distance.'}
                 </span>
               </div>
 
               <div className="range-row">
                 <div className="range-row__top">
                   <label htmlFor="calc-shock-slider" className="field-label">
-                    Simulate floating market price change
+                    Floating market shock
                   </label>
                   <span className="num">
                     {shockDelta === 0
-                      ? 'Current official rate'
-                      : `${shockDelta > 0 ? '+' : '-'}RM\u00A0${Math.abs(shockDelta).toFixed(2)} / L`}
+                      ? 'Current rate'
+                      : `${shockDelta > 0 ? '+' : '-'}RM\u00A0${Math.abs(shockDelta).toFixed(2)}/L`}
                   </span>
                 </div>
                 <input
@@ -286,7 +285,7 @@ export function FuelCalculator({ latestRecord }: FuelCalculatorProps) {
                         })}
                       </span>
                       <span className="figure-cell__sub num">
-                        {result.weeklyLitres.toFixed(1)} litres / week
+                        {result.weeklyLitres.toFixed(1)} L / week
                       </span>
                     </div>
 
@@ -300,7 +299,7 @@ export function FuelCalculator({ latestRecord }: FuelCalculatorProps) {
                         })}
                       </span>
                       <span className="figure-cell__sub num">
-                        {result.monthlyLitres.toFixed(1)} litres / month
+                        {result.monthlyLitres.toFixed(1)} L / month
                       </span>
                     </div>
 
@@ -315,7 +314,7 @@ export function FuelCalculator({ latestRecord }: FuelCalculatorProps) {
                       </span>
                       <span className="figure-cell__sub num">
                         {result.estimatedMonthlyKm
-                          ? `Approx. ${Math.round(result.estimatedMonthlyKm).toLocaleString(
+                          ? `~${Math.round(result.estimatedMonthlyKm).toLocaleString(
                               'en-MY',
                             )} km / month`
                           : '52-week projection'}
@@ -324,48 +323,34 @@ export function FuelCalculator({ latestRecord }: FuelCalculatorProps) {
                   </div>
 
                   <div className="quota-disclosure">
-                    <h3>Visible calculation assumptions</h3>
                     <p className="num">
-                      Blended rate: <strong>RM&nbsp;{result.effectiveRate.toFixed(2)} / L</strong>{' '}
-                      using official prices effective {latestRecord.date}. Monthly estimates use
-                      4.333 weeks per month (52 divided by 12).
+                      Blended rate: <strong>RM&nbsp;{result.effectiveRate.toFixed(2)}/L</strong>{' '}
+                      (official release {latestRecord.date}, 52/12 weeks per month).
                     </p>
                     {result.quotaApplied ? (
                       <p className="num">
-                        BUDI95 300-litre monthly cap applied:{' '}
-                        <strong>{result.subsidisedMonthlyLitres.toFixed(1)} L</strong> billed at{' '}
-                        {formatRM(latestRecord.ron95_budi95)} and{' '}
-                        <strong>{result.overflowMonthlyLitres.toFixed(1)} L</strong> overflow billed
-                        at market RON95 ({formatRM(result.marketRate)}). Compared with paying full
-                        market RON95, your monthly targeted subsidy cushion is{' '}
+                        BUDI95 {BUDI95_MONTHLY_QUOTA_LITRES} L cap:{' '}
+                        <strong>{result.subsidisedMonthlyLitres.toFixed(1)} L</strong> at{' '}
+                        {formatRM(latestRecord.ron95_budi95)} plus{' '}
+                        <strong>{result.overflowMonthlyLitres.toFixed(1)} L</strong> overflow at
+                        market RON95 ({formatRM(result.marketRate)}). Monthly subsidy cushion:{' '}
                         <strong>RM&nbsp;{result.monthlySubsidySavings.toFixed(2)}</strong>.
                       </p>
                     ) : result.monthlySubsidySavings > 0 ? (
                       <p className="num">
-                        Compared with the floating market tier ({formatRM(result.marketRate)}/L),
-                        this targeted tier reduces your monthly bill by{' '}
-                        <strong>RM&nbsp;{result.monthlySubsidySavings.toFixed(2)}</strong>.
+                        Targeted tier saves{' '}
+                        <strong>RM&nbsp;{result.monthlySubsidySavings.toFixed(2)}/month</strong>{' '}
+                        against market rate ({formatRM(result.marketRate)}/L).
                       </p>
-                    ) : (
-                      <p>
-                        This grade floats weekly with international refined benchmarks under the
-                        Automatic Pricing Mechanism without a targeted subsidy cap.
-                      </p>
-                    )}
+                    ) : null}
 
                     {shockDelta !== 0 && (
                       <p className="num">
-                        Under your simulated market move (
-                        {shockDelta > 0 ? '+' : '-'}RM&nbsp;{Math.abs(shockDelta).toFixed(2)}/L),
-                        your projected monthly bill becomes{' '}
+                        Simulated market move ({shockDelta > 0 ? '+' : '-'}RM&nbsp;
+                        {Math.abs(shockDelta).toFixed(2)}/L): projected monthly bill{' '}
                         <strong>RM&nbsp;{result.shockMonthlySpend.toFixed(2)}</strong> (
                         {result.shockMonthlyDiff >= 0 ? '+' : '-'}RM&nbsp;
-                        {Math.abs(result.shockMonthlyDiff).toFixed(2)} per month).
-                        {result.quotaApplied && result.overflowMonthlyLitres === 0
-                          ? ` Because your ${result.monthlyLitres.toFixed(
-                              0,
-                            )} L/month stays within the ${BUDI95_MONTHLY_QUOTA_LITRES} L BUDI95 cap, a market price swing does not change your subsidised rate unless government policy changes.`
-                          : ''}
+                        {Math.abs(result.shockMonthlyDiff).toFixed(2)}/month).
                       </p>
                     )}
                   </div>
@@ -374,12 +359,12 @@ export function FuelCalculator({ latestRecord }: FuelCalculatorProps) {
                     <table className="editorial-table">
                       <thead>
                         <tr>
-                          <th scope="col">Floating market price shift</th>
+                          <th scope="col">Floating market shift</th>
                           <th scope="col" className="num">
-                            Projected monthly bill
+                            Monthly bill
                           </th>
                           <th scope="col" className="num">
-                            Monthly difference
+                            Monthly delta
                           </th>
                           <th scope="col" className="num">
                             Annual impact
@@ -394,7 +379,7 @@ export function FuelCalculator({ latestRecord }: FuelCalculatorProps) {
                               <td className="editorial-table__lead-col num">
                                 {delta === 0
                                   ? 'Current official rate'
-                                  : `${delta > 0 ? '+' : '-'}RM\u00A0${Math.abs(delta).toFixed(2)} / L`}
+                                  : `${delta > 0 ? '+' : '-'}RM\u00A0${Math.abs(delta).toFixed(2)}/L`}
                               </td>
                               <td className="num">RM&nbsp;{calc.shockMonthlySpend.toFixed(2)}</td>
                               <td className="num">
@@ -420,11 +405,8 @@ export function FuelCalculator({ latestRecord }: FuelCalculatorProps) {
                 </>
               ) : (
                 <div className="state-panel">
-                  <h3>Fix the highlighted input to compute your fuel budget</h3>
-                  <p>
-                    Enter a valid positive litre volume or ringgit budget on the left to calculate
-                    weekly, monthly, and annual spending.
-                  </p>
+                  <h3>Fix the highlighted field to calculate spend</h3>
+                  <p>Enter a positive litre volume or ringgit budget on the left.</p>
                 </div>
               )}
             </div>
