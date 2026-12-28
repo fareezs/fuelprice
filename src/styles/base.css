@@ -75,7 +75,7 @@ h4 {
   font-style: normal;
   font-synthesis: none;
   letter-spacing: var(--tracking-display);
-  line-height: 1.02;
+  line-height: 1.07;
   overflow-wrap: break-word;
   min-width: 0;
   text-wrap: balance;
@@ -86,9 +86,9 @@ h1 {
 }
 
 h2 {
-  max-width: 24ch;
+  max-width: 26ch;
   font-size: var(--text-section);
-  line-height: 1.06;
+  line-height: 1.09;
 }
 
 h3 {

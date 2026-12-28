@@ -90,4 +90,5 @@ export interface FuelDataState {
   weeklyChanges: FuelPriceRecord[];
   lastFetchedAt: string | null;
   errorMessage: string | null;
+  warning: string | null;
 }

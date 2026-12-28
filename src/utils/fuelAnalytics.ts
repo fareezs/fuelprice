@@ -9,6 +9,7 @@ export const SERIES_CATALOG: SeriesMeta[] = [
     tierType: 'targeted-subsidy',
     description: 'Targeted subsidised petrol for eligible Malaysian MyKad holders (up to 300 L/month).',
     colorVar: 'var(--chart-budi95)',
+    strokeDash: '6 4',
   },
   {
     key: 'ron95',
@@ -98,10 +99,31 @@ export function formatDeltaSen(delta: number | null | undefined): string {
     return 'N/A';
   }
   const rounded = Math.round(delta * 100) / 100;
-  if (rounded === 0) return 'Unchanged';
-  const sign = rounded > 0 ? '+' : '-';
+  if (rounded === 0) return '— Unchanged';
+  const arrow = rounded > 0 ? '▲ +' : '▼ -';
   const sen = Math.round(Math.abs(rounded) * 100);
-  return `${sign}${sen}\u00A0sen`;
+  return `${arrow}${sen}\u00A0sen`;
+}
+
+export function formatEffectiveWindow(isoDate: string): string {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  if (!y || !m || !d) return isoDate;
+  const start = new Date(Date.UTC(y, m - 1, d));
+  const end = new Date(Date.UTC(y, m - 1, d + 6));
+  const sameYear = start.getUTCFullYear() === end.getUTCFullYear();
+  const startText = start.toLocaleDateString('en-MY', {
+    day: 'numeric',
+    month: 'short',
+    ...(sameYear ? {} : { year: 'numeric' }),
+    timeZone: 'UTC',
+  });
+  const endText = end.toLocaleDateString('en-MY', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+  return `${startText} – ${endText}`;
 }
 
 export function formatPercent(value: number | null | undefined): string {

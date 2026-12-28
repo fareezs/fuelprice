@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
 import { MARKET_BRIEFINGS } from '../data/marketIntelligence';
 import type { BriefingCategory, SeriesKey } from '../types/fuel';
+import type { AppRoute } from './Header';
 
 interface MarketIntelligenceProps {
   onInspectBriefingOnChart: (start: string, end: string, series: SeriesKey[]) => void;
+  onNavigate: (route: AppRoute) => void;
 }
 
 const CATEGORIES: Array<'All' | BriefingCategory> = [
@@ -13,7 +15,38 @@ const CATEGORIES: Array<'All' | BriefingCategory> = [
   'Supply and Demand',
 ];
 
-export function MarketIntelligence({ onInspectBriefingOnChart }: MarketIntelligenceProps) {
+const PEAK_SHOCK_BARS = [
+  {
+    label: 'Apr 2026 · Floating Diesel Peak',
+    price: 'RM 6.72',
+    pct: 100,
+    variant: 'shock-bar__fill--crimson',
+  },
+  {
+    label: 'Apr 2026 · RON97 Peak',
+    price: 'RM 5.35',
+    pct: 80,
+    variant: 'shock-bar__fill--amber',
+  },
+  {
+    label: 'Jun 2022 · Ukraine War RON97',
+    price: 'RM 4.84',
+    pct: 72,
+    variant: 'shock-bar__fill--slate',
+  },
+  {
+    label: '2025–2026 · BUDI95 Citizen Shield',
+    price: 'RM 1.99',
+    pct: 30,
+    variant: 'shock-bar__fill--gold',
+    highlight: true,
+  },
+];
+
+export function MarketIntelligence({
+  onInspectBriefingOnChart,
+  onNavigate,
+}: MarketIntelligenceProps) {
   const [selectedCategory, setSelectedCategory] = useState<'All' | BriefingCategory>('All');
 
   const visibleBriefings = useMemo(() => {
@@ -23,40 +56,22 @@ export function MarketIntelligence({ onInspectBriefingOnChart }: MarketIntellige
 
   return (
     <>
-      <section className="page-banner" aria-labelledby="insights-heading">
-        <div className="container page-banner__grid">
-          <h1 id="insights-heading">Why Malaysian fuel prices move</h1>
-          <p className="lead page-banner__lead">
-            Verified World Bank, IEA, and Ministry of Finance market briefings.
-          </p>
-        </div>
-      </section>
-
-      <section id="insights" className="section" aria-label="Editorial analysis and verified briefings">
-        <div className="container">
-
-        <article className="editorial-feature" aria-labelledby="feature-story-heading">
-          <div className="editorial-feature__copy">
-            <h3 id="feature-story-heading">
-              Policy breaks versus crude shocks: reading the 2022 to 2026 record
-            </h3>
-            <p className="editorial-feature__body">
-              Not every steep step on a Malaysian fuel chart comes from Brent crude. When Russia
-              invaded Ukraine in 2022, blanket ceilings froze RON95 at RM2.05 while floating RON97
-              surged to RM4.84. By contrast, the sharp vertical steps on 10 June 2024 (Peninsular
-              diesel to RM3.35), 30 September 2025 (market RON95 to RM2.60 alongside BUDI95 at
-              RM1.99), and 1 July 2026 (nationwide BUDI Diesel at RM2.10) were deliberate fiscal
-              reforms.
+      <section className="sub-hero" aria-labelledby="insights-heading">
+        <div className="container sub-hero__feature-grid">
+          <div>
+            <div className="sub-hero__eyebrow">
+              <span className="live-pulse-dot" aria-hidden="true" />
+              <span>Editorial Briefings · World Bank · IEA · MOF</span>
+            </div>
+            <h1 id="insights-heading">Why Malaysian fuel prices move.</h1>
+            <p className="sub-hero__lead">
+              Not every vertical step on a Malaysian fuel chart comes from Brent crude. Separate
+              deliberate domestic subsidy reforms from international crude and refining shocks.
             </p>
-            <p className="editorial-feature__body">
-              Only when Middle East conflict disrupted refined supply in April 2026 did floating
-              market diesel peak at RM6.72, showing how targeted BUDI tiers now insulate eligible
-              households while market rates mirror Singapore refined benchmarks.
-            </p>
-            <div>
+            <div className="sub-hero__actions">
               <button
                 type="button"
-                className="btn btn--primary btn--compact"
+                className="btn btn--gold btn--compact"
                 onClick={() =>
                   onInspectBriefingOnChart('2024-05-01', '2026-12-31', [
                     'ron95',
@@ -66,92 +81,137 @@ export function MarketIntelligence({ onInspectBriefingOnChart }: MarketIntellige
                   ])
                 }
               >
-                View on chart
+                Inspect 2024–2026 on chart
               </button>
+              <a
+                href="/about"
+                className="btn btn--dark-outline btn--compact"
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                  e.preventDefault();
+                  onNavigate('/about');
+                }}
+              >
+                How APM works
+              </a>
             </div>
           </div>
 
-          <figure className="editorial-feature__media">
-            <img
-              src="/images/editorial-tanker-sea.jpg"
-              alt="Crude oil tanker crossing open sea past offshore petroleum platforms"
-              width={1280}
-              height={853}
-              decoding="async"
-              className="editorial-feature__img"
-            />
-            <figcaption className="editorial-feature__caption">
-              Global shipping routes and refining spreads drive unsubsidised RON97, market RON95,
-              and market diesel under the weekly APM formula.
+          <figure
+            className="shock-graphic"
+            aria-label="Peak Malaysian pump price comparison between 2022 Ukraine shock, April 2026 Middle East shock, and the BUDI95 RM 1.99 citizen shield"
+          >
+            <div className="shock-graphic__title">Peak Pump Price Comparison · 2022 vs 2026</div>
+
+            <div className="shock-graphic__bars">
+              {PEAK_SHOCK_BARS.map((bar) => (
+                <div key={bar.label} className="shock-bar">
+                  <div className={`shock-bar__top num ${bar.highlight ? 'shock-bar__top--gold' : ''}`}>
+                    <span>{bar.label}</span>
+                    <strong>{bar.price}</strong>
+                  </div>
+                  <div className="shock-bar__track" aria-hidden="true">
+                    <div
+                      className={`shock-bar__fill ${bar.variant}`}
+                      style={{ width: `${bar.pct}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <figcaption className="shock-graphic__caption">
+              Targeted BUDI95 (RM 1.99/L) insulated eligible households during April 2026’s RM 6.72
+              floating diesel spike, while market tiers tracked Singapore refined MOPS spreads.
             </figcaption>
           </figure>
-        </article>
-
-        <div className="filter-row" role="group" aria-label="Filter market briefings">
-          {CATEGORIES.map((category) => (
-            <button
-              key={category}
-              type="button"
-              className="pill-toggle"
-              aria-pressed={selectedCategory === category}
-              onClick={() => setSelectedCategory(category)}
-            >
-              {category === 'All' ? 'All briefings' : category}
-            </button>
-          ))}
         </div>
+      </section>
 
-        <ol className="briefing-index">
-          {visibleBriefings.map((item) => {
-            const badgeClass =
-              item.evidenceType === 'Direct Policy Impact'
-                ? 'evidence-tag evidence-tag--policy'
-                : item.evidenceType === 'Plausible Market Mechanism'
-                  ? 'evidence-tag evidence-tag--market'
-                  : 'evidence-tag';
-
-            return (
-              <li key={item.id} className="briefing-row">
-                <div className="briefing-row__meta">
-                  <time className="briefing-row__date">{item.publishedDate}</time>
-                  <span className="briefing-row__pub">{item.publication}</span>
-                  <span className={badgeClass}>{item.evidenceType}</span>
-                </div>
-
-                <div className="briefing-row__body">
-                  <h3>{item.headline}</h3>
-                  <p className="briefing-row__summary">{item.summary}</p>
-                  <p className="briefing-row__impact">{item.malaysiaRetailImpact}</p>
-                </div>
-
-                <div className="briefing-row__actions">
+      <section id="insights" className="section section--elevated" aria-label="Editorial analysis and verified briefings">
+        <div className="container">
+          <div className="filter-bar">
+            <div className="segmented-dark" role="group" aria-label="Filter market briefings">
+              {CATEGORIES.map((category) => {
+                const count =
+                  category === 'All'
+                    ? MARKET_BRIEFINGS.length
+                    : MARKET_BRIEFINGS.filter((b) => b.category === category).length;
+                return (
                   <button
+                    key={category}
                     type="button"
-                    className="btn btn--secondary btn--compact"
-                    onClick={() =>
-                      onInspectBriefingOnChart(
-                        item.chartRange.start,
-                        item.chartRange.end,
-                        item.chartRange.series,
-                      )
-                    }
+                    className="segmented-dark__btn"
+                    aria-pressed={selectedCategory === category}
+                    onClick={() => setSelectedCategory(category)}
                   >
-                    Inspect on chart
+                    {category === 'All' ? `All briefings (${count})` : `${category} (${count})`}
                   </button>
-                  <a
-                    href={item.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn--secondary btn--compact"
-                  >
-                    Read source
-                  </a>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-      </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <ol className="briefings-grid">
+            {visibleBriefings.map((item) => {
+              const badgeClass =
+                item.evidenceType === 'Direct Policy Impact'
+                  ? 'evidence-pill evidence-pill--policy'
+                  : item.evidenceType === 'Plausible Market Mechanism'
+                    ? 'evidence-pill evidence-pill--market'
+                    : 'evidence-pill';
+
+              return (
+                <li key={item.id} className="elevated-card briefing-card">
+                  <div className="briefing-card__top">
+                    <span className={badgeClass}>{item.evidenceType}</span>
+                    <span className="briefing-card__meta num">
+                      {item.publishedDate} · {item.publication}
+                    </span>
+                  </div>
+
+                  <h2 className="briefing-card__headline">{item.headline}</h2>
+                  <p className="briefing-card__summary">{item.summary}</p>
+
+                  <div className="impact-split">
+                    <div className="impact-split__col">
+                      <span className="impact-split__label">Global Crude Driver</span>
+                      <p>{item.globalCrudeEffect}</p>
+                    </div>
+                    <div className="impact-split__col">
+                      <span className="impact-split__label">Malaysia Pump Impact</span>
+                      <p>{item.malaysiaRetailImpact}</p>
+                    </div>
+                  </div>
+
+                  <div className="briefing-card__actions">
+                    <button
+                      type="button"
+                      className="btn btn--primary btn--compact"
+                      onClick={() =>
+                        onInspectBriefingOnChart(
+                          item.chartRange.start,
+                          item.chartRange.end,
+                          item.chartRange.series,
+                        )
+                      }
+                    >
+                      Inspect on chart
+                    </button>
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn--secondary btn--compact"
+                    >
+                      Read source ↗
+                    </a>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
       </section>
     </>
   );

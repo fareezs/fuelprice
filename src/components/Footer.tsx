@@ -23,11 +23,11 @@ export function Footer({ onNavigate }: FooterProps) {
             <a href="/history" onClick={(e) => handleNav(e, '/history')}>
               History
             </a>
-            <a href="/insights" onClick={(e) => handleNav(e, '/insights')}>
-              Insights
-            </a>
             <a href="/calculator" onClick={(e) => handleNav(e, '/calculator')}>
               Calculator
+            </a>
+            <a href="/insights" onClick={(e) => handleNav(e, '/insights')}>
+              Insights
             </a>
             <a href="/about" onClick={(e) => handleNav(e, '/about')}>
               About
@@ -44,8 +44,7 @@ export function Footer({ onNavigate }: FooterProps) {
           >
             data.gov.my
           </a>
-          ). Photography via Wikimedia Commons: Kuala Lumpur night skyline by Azreey (CC BY-SA 4.0)
-          and offshore tanker by ImagePerson (CC BY 4.0).
+          ). Kuala Lumpur night skyline photography via Wikimedia Commons by Azreey (CC BY-SA 4.0).
         </p>
       </div>
     </footer>

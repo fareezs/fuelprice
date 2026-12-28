@@ -9,6 +9,8 @@ interface HeaderProps {
 
 const NAV_ITEMS: Array<{ route: AppRoute; label: string }> = [
   { route: '/', label: 'Overview' },
+  { route: '/history', label: 'History' },
+  { route: '/calculator', label: 'Calculator' },
   { route: '/insights', label: 'Insights' },
   { route: '/about', label: 'About' },
 ];
@@ -36,15 +38,13 @@ export function Header({ currentRoute, onNavigate }: HeaderProps) {
     onNavigate(route);
   };
 
-  const isHome = currentRoute === '/';
-
   return (
     <>
       <a className="skip-link" href="#main-content">
         Skip to main content
       </a>
 
-      <header className={`site-header ${isHome ? 'site-header--emerald' : ''}`}>
+      <header className="site-header site-header--totem">
         <div className="container site-header__inner">
           <a
             href="/"
@@ -54,17 +54,12 @@ export function Header({ currentRoute, onNavigate }: HeaderProps) {
           >
             <svg
               className="brand-mark__icon"
-              width="26"
-              height="26"
+              width="28"
+              height="28"
               viewBox="0 0 64 64"
               aria-hidden="true"
             >
-              <rect
-                width="64"
-                height="64"
-                rx="14"
-                fill={isHome ? 'var(--color-totem)' : 'var(--color-emerald)'}
-              />
+              <rect width="64" height="64" rx="14" fill="var(--color-emerald)" />
               <path
                 d="M32 14 C32 14 46 31 46 40 C46 47.7 39.7 54 32 54 C24.3 54 18 47.7 18 40 C18 31 32 14 32 14 Z"
                 fill="var(--color-accent)"
@@ -102,61 +97,35 @@ export function Header({ currentRoute, onNavigate }: HeaderProps) {
         </div>
 
         {menuOpen && (
-          <nav
-            id="mobile-navigation-drawer"
-            className="mobile-drawer"
-            aria-label="Mobile navigation"
-          >
-            <div className="container">
-              <ul className="mobile-drawer__list">
-                <li>
-                  <a
-                    href="/"
-                    className="mobile-drawer__link"
-                    onClick={(e) => handleLinkClick(e, '/')}
-                  >
-                    Overview
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="/history"
-                    className="mobile-drawer__link"
-                    onClick={(e) => handleLinkClick(e, '/history')}
-                  >
-                    Prices &amp; History
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="/insights"
-                    className="mobile-drawer__link"
-                    onClick={(e) => handleLinkClick(e, '/insights')}
-                  >
-                    Insights
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="/calculator"
-                    className="mobile-drawer__link"
-                    onClick={(e) => handleLinkClick(e, '/calculator')}
-                  >
-                    Calculator
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="/about"
-                    className="mobile-drawer__link"
-                    onClick={(e) => handleLinkClick(e, '/about')}
-                  >
-                    About
-                  </a>
-                </li>
-              </ul>
-            </div>
-          </nav>
+          <>
+            <div
+              className="mobile-drawer__backdrop"
+              aria-hidden="true"
+              onClick={() => setMenuOpen(false)}
+            />
+            <nav
+              id="mobile-navigation-drawer"
+              className="mobile-drawer"
+              aria-label="Mobile navigation"
+            >
+              <div className="container">
+                <ul className="mobile-drawer__list">
+                  {NAV_ITEMS.map((item) => (
+                    <li key={item.route}>
+                      <a
+                        href={item.route}
+                        className="mobile-drawer__link"
+                        aria-current={currentRoute === item.route ? 'page' : undefined}
+                        onClick={(e) => handleLinkClick(e, item.route)}
+                      >
+                        {item.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </nav>
+          </>
         )}
       </header>
     </>

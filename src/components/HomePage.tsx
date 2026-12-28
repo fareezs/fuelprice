@@ -1,11 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { DataSourceStatus, FuelPriceRecord, SeriesKey } from '../types/fuel';
 import {
   SERIES_MAP,
   filterLevelsByRange,
   formatDeltaSen,
   formatDisplayDate,
-  formatRM,
+  formatEffectiveWindow,
   type WeeklySnapshot,
 } from '../utils/fuelAnalytics';
 import type { AppRoute } from './Header';
@@ -15,39 +15,55 @@ interface HomePageProps {
   levels: FuelPriceRecord[];
   snapshot: WeeklySnapshot | null;
   errorMessage: string | null;
+  warning: string | null;
   onRetry: () => void;
   onNavigate: (route: AppRoute) => void;
 }
 
 const CORE_KEYS: SeriesKey[] = ['ron95_budi95', 'ron95', 'ron97', 'diesel', 'diesel_budi'];
 const EXTRA_KEYS: SeriesKey[] = ['ron95_skps', 'diesel_eastmsia', 'diesel_skds'];
-const PREVIEW_SERIES: SeriesKey[] = ['ron95', 'ron95_budi95', 'ron97', 'diesel'];
+const PREVIEW_SERIES: SeriesKey[] = ['diesel', 'ron97', 'ron95', 'ron95_budi95'];
 
 export function HomePage({
   status,
   levels,
   snapshot,
   errorMessage,
+  warning,
   onRetry,
   onNavigate,
 }: HomePageProps) {
   const [showAllTiers, setShowAllTiers] = useState(false);
+  const chartWrapRef = useRef<HTMLDivElement>(null);
+  const [chartWidth, setChartWidth] = useState(960);
+
+  useEffect(() => {
+    const el = chartWrapRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver((entries) => {
+      const next = Math.max(280, Math.round(entries[0]?.contentRect.width ?? 960));
+      setChartWidth(next);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   const visibleKeys = showAllTiers ? [...CORE_KEYS, ...EXTRA_KEYS] : CORE_KEYS;
   const previewRows = useMemo(() => filterLevelsByRange(levels, '3Y'), [levels]);
 
   const previewChart = useMemo(() => {
-    const w = 1040;
-    const h = 240;
-    const padL = 56;
-    const padR = 16;
+    const w = chartWidth;
+    const isNarrow = w < 540;
+    const h = isNarrow ? 210 : 260;
+    const padL = isNarrow ? 46 : 58;
+    const padR = isNarrow ? 14 : 112;
     const padT = 16;
     const padB = 30;
-    const plotW = w - padL - padR;
+    const plotW = Math.max(120, w - padL - padR);
     const plotH = h - padT - padB;
 
     if (previewRows.length < 2) {
-      return { w, h, padL, padR, padT, padB, ticks: [], paths: [], xLabels: [] };
+      return { w, h, padL, padR, padT, padB, isNarrow, ticks: [], paths: [], xLabels: [], endLabels: [] };
     }
 
     let minVal = Infinity;
@@ -61,12 +77,13 @@ export function HomePage({
         }
       }
     }
-    const yMin = Math.max(0, Math.floor(minVal - 0.3));
-    const yMax = Math.ceil(maxVal + 0.3);
+    const yMin = Math.max(0, Math.floor((minVal - 0.25) * 2) / 2);
+    const yMax = Math.ceil((maxVal + 0.35) * 2) / 2;
     const span = yMax - yMin || 1;
+    const step = span > 4 ? 1 : 0.5;
     const ticks: number[] = [];
-    for (let v = yMin; v <= yMax; v += 1) {
-      ticks.push(v);
+    for (let v = yMin; v <= yMax + 0.001; v += step) {
+      ticks.push(Math.round(v * 100) / 100);
     }
 
     const xAt = (i: number) => padL + (i / (previewRows.length - 1)) * plotW;
@@ -90,8 +107,32 @@ export function HomePage({
       return { key, d: segs.join(' ') };
     });
 
-    const xIndices = [0, Math.floor(previewRows.length / 2), previewRows.length - 1];
-    const xLabels = xIndices.map((idx) => ({
+    const latestRow = previewRows[previewRows.length - 1];
+    const rawEnds = PREVIEW_SERIES.map((key) => {
+      const val = latestRow[key];
+      return val !== null ? { key, val, y: yAt(val) } : null;
+    })
+      .filter((item): item is { key: SeriesKey; val: number; y: number } => item !== null)
+      .sort((a, b) => a.y - b.y);
+
+    // Prevent right-edge direct label overlaps
+    const endLabels = rawEnds.map((item) => ({ ...item }));
+    for (let i = 1; i < endLabels.length; i++) {
+      if (endLabels[i].y - endLabels[i - 1].y < 16) {
+        endLabels[i].y = endLabels[i - 1].y + 16;
+      }
+    }
+
+    const xIndices = isNarrow
+      ? [0, Math.floor(previewRows.length / 2), previewRows.length - 1]
+      : [
+          0,
+          Math.floor(previewRows.length * 0.33),
+          Math.floor(previewRows.length * 0.66),
+          previewRows.length - 1,
+        ];
+
+    const xLabels = Array.from(new Set(xIndices)).map((idx) => ({
       x: xAt(idx),
       label: formatDisplayDate(previewRows[idx].date),
       anchor: idx === 0 ? 'start' : idx === previewRows.length - 1 ? 'end' : 'middle',
@@ -104,11 +145,13 @@ export function HomePage({
       padR,
       padT,
       padB,
+      isNarrow,
       ticks: ticks.map((val) => ({ val, y: yAt(val) })),
       paths,
       xLabels,
+      endLabels,
     };
-  }, [previewRows]);
+  }, [previewRows, chartWidth]);
 
   const handleNav = (event: React.MouseEvent<HTMLAnchorElement>, route: AppRoute) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -182,7 +225,7 @@ export function HomePage({
               <h2 id="live-rates-heading">This week at Malaysian pumps</h2>
               <p className="price-cards-band__sub" role="status" aria-live="polite">
                 {snapshot
-                  ? `Official Ministry of Finance release effective ${formatDisplayDate(
+                  ? `Official Ministry of Finance release effective ${formatEffectiveWindow(
                       snapshot.latestDate,
                     )} (${status === 'cached' ? 'cached snapshot' : 'live OpenDOSM API'})`
                   : status === 'loading'
@@ -191,17 +234,25 @@ export function HomePage({
               </p>
             </div>
 
-            {snapshot && (
-              <button
-                type="button"
-                className="btn btn--secondary btn--compact"
-                onClick={() => setShowAllTiers((prev) => !prev)}
-                aria-expanded={showAllTiers}
-              >
-                {showAllTiers ? 'Show 5 core tiers' : 'Show all 8 official tiers'}
-              </button>
-            )}
+            <button
+              type="button"
+              className="btn btn--secondary btn--compact"
+              onClick={() => setShowAllTiers((prev) => !prev)}
+              aria-expanded={showAllTiers}
+              disabled={!snapshot}
+            >
+              {showAllTiers ? 'Show 5 core tiers' : 'Show all 8 official tiers'}
+            </button>
           </div>
+
+          {warning && (
+            <div className="cache-warning-banner" role="status">
+              <span>{warning}</span>
+              <button type="button" className="btn btn--secondary btn--compact" onClick={onRetry}>
+                Retry live feed
+              </button>
+            </div>
+          )}
 
           {status === 'loading' && !snapshot ? (
             <div className="stripe-cards-grid" aria-busy="true">
@@ -209,6 +260,7 @@ export function HomePage({
                 <div key={key} className="stripe-price-card">
                   <span className="skeleton-bar skeleton-bar--light" />
                   <span className="skeleton-bar skeleton-bar--light skeleton-bar--tall" />
+                  <span className="skeleton-bar skeleton-bar--light skeleton-bar--short" />
                 </div>
               ))}
             </div>
@@ -231,7 +283,7 @@ export function HomePage({
                     ? 'stripe-price-card__delta--up'
                     : item.delta !== null && item.delta < 0
                       ? 'stripe-price-card__delta--down'
-                      : '';
+                      : 'stripe-price-card__delta--flat';
 
                 return (
                   <article
@@ -247,8 +299,21 @@ export function HomePage({
                       </span>
                     </div>
 
-                    <p className="stripe-price-card__price num">{formatRM(item.current)}</p>
-                    <p className="stripe-price-card__meta">per litre</p>
+                    <p className="stripe-price-card__price num">
+                      {item.current !== null ? (
+                        <>
+                          <span className="price-currency">RM</span>
+                          <span className="price-digits">{item.current.toFixed(2)}</span>
+                          <span className="price-unit">/L</span>
+                        </>
+                      ) : (
+                        <span className="price-inactive">Not active</span>
+                      )}
+                    </p>
+
+                    <p className="stripe-price-card__meta">
+                      {isFeatured ? 'Citizen cap · 300 L/mo' : 'per litre'}
+                    </p>
                   </article>
                 );
               })}
@@ -296,61 +361,80 @@ export function HomePage({
               </div>
             </div>
 
-            {previewChart.paths.length > 0 ? (
-              <svg
-                className="chart-svg"
-                viewBox={`0 0 ${previewChart.w} ${previewChart.h}`}
-                width={previewChart.w}
-                height={previewChart.h}
-                role="img"
-                aria-label="Three-year trend preview of Malaysian RON95, BUDI95, RON97, and diesel prices"
-              >
-                {previewChart.ticks.map((t) => (
-                  <g key={t.val}>
-                    <line
-                      x1={previewChart.padL}
-                      x2={previewChart.w - previewChart.padR}
-                      y1={t.y}
-                      y2={t.y}
-                      className="chart-gridline"
+            <div ref={chartWrapRef} className="chart-svg-frame">
+              {previewChart.paths.length > 0 ? (
+                <svg
+                  className="chart-svg"
+                  viewBox={`0 0 ${previewChart.w} ${previewChart.h}`}
+                  width={previewChart.w}
+                  height={previewChart.h}
+                  role="img"
+                  aria-label="Three-year trend preview of Malaysian RON95, BUDI95, RON97, and diesel prices"
+                >
+                  {previewChart.ticks.map((t) => (
+                    <g key={t.val}>
+                      <line
+                        x1={previewChart.padL}
+                        x2={previewChart.w - previewChart.padR}
+                        y1={t.y}
+                        y2={t.y}
+                        className="chart-gridline"
+                      />
+                      <text
+                        x={previewChart.padL - 8}
+                        y={t.y + 4}
+                        textAnchor="end"
+                        className="chart-axis-text num"
+                      >
+                        RM {t.val.toFixed(2)}
+                      </text>
+                    </g>
+                  ))}
+
+                  {previewChart.paths.map((p) => (
+                    <path
+                      key={p.key}
+                      d={p.d}
+                      fill="none"
+                      stroke={SERIES_MAP[p.key].colorVar}
+                      strokeWidth="2.4"
+                      strokeDasharray={SERIES_MAP[p.key].strokeDash}
+                      strokeLinejoin="round"
+                      strokeLinecap="round"
                     />
+                  ))}
+
+                  {!previewChart.isNarrow &&
+                    previewChart.endLabels.map((lbl) => (
+                      <text
+                        key={lbl.key}
+                        x={previewChart.w - previewChart.padR + 10}
+                        y={lbl.y + 4}
+                        fill={SERIES_MAP[lbl.key].colorVar}
+                        className="chart-end-label num"
+                      >
+                        {SERIES_MAP[lbl.key].shortLabel.replace(' Market', '')} {lbl.val.toFixed(2)}
+                      </text>
+                    ))}
+
+                  {previewChart.xLabels.map((lbl) => (
                     <text
-                      x={previewChart.padL - 8}
-                      y={t.y + 4}
-                      textAnchor="end"
+                      key={lbl.label}
+                      x={lbl.x}
+                      y={previewChart.h - 6}
+                      textAnchor={lbl.anchor as 'start' | 'middle' | 'end'}
                       className="chart-axis-text num"
                     >
-                      RM {t.val.toFixed(0)}
+                      {lbl.label}
                     </text>
-                  </g>
-                ))}
-
-                {previewChart.paths.map((p) => (
-                  <path
-                    key={p.key}
-                    d={p.d}
-                    fill="none"
-                    stroke={SERIES_MAP[p.key].colorVar}
-                    strokeWidth="2.2"
-                    strokeLinejoin="round"
-                  />
-                ))}
-
-                {previewChart.xLabels.map((lbl) => (
-                  <text
-                    key={lbl.label}
-                    x={lbl.x}
-                    y={previewChart.h - 6}
-                    textAnchor={lbl.anchor as 'start' | 'middle' | 'end'}
-                    className="chart-axis-text num"
-                  >
-                    {lbl.label}
-                  </text>
-                ))}
-              </svg>
-            ) : (
-              <p className="field-helper">Loading historical trend preview…</p>
-            )}
+                  ))}
+                </svg>
+              ) : (
+                <div className="chart-skeleton-box" aria-busy="true">
+                  <span className="skeleton-bar skeleton-bar--light" />
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </section>
@@ -361,8 +445,9 @@ export function HomePage({
             <div className="route-block">
               <h3>Historical explorer</h3>
               <p className="route-block__desc">
-                Inspect all 493 weekly releases since 2017, compare two time windows, and download
-                filtered CSV tables.
+                Inspect all{' '}
+                {levels.length > 0 ? levels.length.toLocaleString('en-MY') : '490+'} weekly releases
+                since 2017, compare two time windows, and download filtered CSV tables.
               </p>
               <a
                 href="/history"

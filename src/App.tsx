@@ -12,6 +12,34 @@ import { SERIES_MAP, buildWeeklySnapshot } from './utils/fuelAnalytics';
 
 const DEFAULT_SERIES: SeriesKey[] = ['ron95', 'ron95_budi95', 'ron97', 'diesel'];
 
+const ROUTE_META: Record<AppRoute, { title: string; description: string }> = {
+  '/': {
+    title: 'Fuel Intelligence | Malaysia’s Fuel Prices, Decoded',
+    description:
+      'Live weekly Malaysian RON95, BUDI95, RON97, and diesel prices from official OpenDOSM data, paired with historical analysis, oil market briefings, and a subsidy-aware fuel calculator.',
+  },
+  '/history': {
+    title: '9-Year Fuel Price Archive | Fuel Intelligence Malaysia',
+    description:
+      'Explore every weekly Ministry of Finance fuel price release since 2017, inspect subsidy breaks vs. crude shocks, compare periods, and export CSV tables.',
+  },
+  '/calculator': {
+    title: 'BUDI95 & Fuel Cost Calculator | Fuel Intelligence Malaysia',
+    description:
+      'Calculate weekly, monthly, and annual Malaysian fuel spend across all 8 official tiers with the 300 L BUDI95 monthly quota and market shock stress tests.',
+  },
+  '/insights': {
+    title: 'Oil Market & Policy Briefings | Fuel Intelligence Malaysia',
+    description:
+      'Verified World Bank, IEA, and Ministry of Finance briefings decoding why Malaysian fuel prices move across global oil shocks and domestic subsidy reforms.',
+  },
+  '/about': {
+    title: 'APM Pricing Mechanism & OpenDOSM Data | Fuel Intelligence',
+    description:
+      'How Malaysia computes weekly fuel ceilings under the Automatic Pricing Mechanism (APM) using Singapore MOPS benchmarks and live OpenDOSM records.',
+  },
+};
+
 function normalizePath(pathname: string): AppRoute {
   const clean = pathname.replace(/\/+$/, '') || '/';
   if (
@@ -25,16 +53,13 @@ function normalizePath(pathname: string): AppRoute {
   return '/';
 }
 
-function parseInitialUrlParams(): {
+function parseUrlParams(search: string): {
   preset: DateRangePreset;
   from: string;
   to: string;
   series: SeriesKey[];
 } {
-  if (typeof window === 'undefined') {
-    return { preset: '3Y', from: '', to: '', series: DEFAULT_SERIES };
-  }
-  const params = new URLSearchParams(window.location.search);
+  const params = new URLSearchParams(search);
   const rawPreset = params.get('preset');
   const from = params.get('from') ?? '';
   const to = params.get('to') ?? '';
@@ -61,7 +86,10 @@ function parseInitialUrlParams(): {
 }
 
 export function App() {
-  const initialParams = useMemo(() => parseInitialUrlParams(), []);
+  const initialParams = useMemo(
+    () => (typeof window !== 'undefined' ? parseUrlParams(window.location.search) : parseUrlParams('')),
+    [],
+  );
 
   const [route, setRoute] = useState<AppRoute>(() =>
     typeof window !== 'undefined' ? normalizePath(window.location.pathname) : '/',
@@ -73,6 +101,7 @@ export function App() {
     weeklyChanges: [],
     lastFetchedAt: null,
     errorMessage: null,
+    warning: null,
   });
 
   const [preset, setPreset] = useState<DateRangePreset>(initialParams.preset);
@@ -81,8 +110,25 @@ export function App() {
   const [activeSeries, setActiveSeries] = useState<SeriesKey[]>(initialParams.series);
 
   useEffect(() => {
+    const meta = ROUTE_META[route];
+    document.title = meta.title;
+    const descEl = document.querySelector('meta[name="description"]');
+    if (descEl) {
+      descEl.setAttribute('content', meta.description);
+    }
+  }, [route]);
+
+  useEffect(() => {
     const onPopState = () => {
-      setRoute(normalizePath(window.location.pathname));
+      const nextRoute = normalizePath(window.location.pathname);
+      setRoute(nextRoute);
+      if (nextRoute === '/history') {
+        const parsed = parseUrlParams(window.location.search);
+        setPreset(parsed.preset);
+        setCustomStart(parsed.from);
+        setCustomEnd(parsed.to);
+        setActiveSeries(parsed.series);
+      }
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
@@ -111,6 +157,7 @@ export function App() {
         weeklyChanges: result.weeklyChanges,
         lastFetchedAt: result.fetchedAt,
         errorMessage: null,
+        warning: result.warning ?? null,
       });
     } catch (err) {
       if (signal?.aborted) return;
@@ -119,6 +166,7 @@ export function App() {
         ...prev,
         status: 'error',
         errorMessage: msg,
+        warning: null,
       }));
     }
   }, []);
@@ -147,11 +195,15 @@ export function App() {
     });
   };
 
-  const handleJumpToChartWindow = (start: string, end: string, series: SeriesKey[]) => {
+  const handleApplyEra = (start: string, end: string, series: SeriesKey[]) => {
     setPreset('CUSTOM');
     setCustomStart(start);
     setCustomEnd(end);
     setActiveSeries(series);
+  };
+
+  const handleJumpToChartWindow = (start: string, end: string, series: SeriesKey[]) => {
+    handleApplyEra(start, end, series);
     const params = new URLSearchParams({
       preset: 'CUSTOM',
       from: start,
@@ -172,6 +224,7 @@ export function App() {
             levels={dataState.levels}
             snapshot={snapshot}
             errorMessage={dataState.errorMessage}
+            warning={dataState.warning}
             onRetry={() => void loadData(true)}
             onNavigate={(next) => navigate(next)}
           />
@@ -179,6 +232,10 @@ export function App() {
 
         {route === '/history' && (
           <HistoricalExplorer
+            status={dataState.status}
+            errorMessage={dataState.errorMessage}
+            warning={dataState.warning}
+            onRetry={() => void loadData(true)}
             levels={dataState.levels}
             preset={preset}
             customStart={customStart}
@@ -196,21 +253,34 @@ export function App() {
               setCustomStart(start);
               setCustomEnd(end);
             }}
+            onApplyEra={handleApplyEra}
             onToggleSeries={handleToggleSeries}
           />
         )}
 
         {route === '/insights' && (
-          <MarketIntelligence onInspectBriefingOnChart={handleJumpToChartWindow} />
+          <MarketIntelligence
+            onInspectBriefingOnChart={handleJumpToChartWindow}
+            onNavigate={(next) => navigate(next)}
+          />
         )}
 
-        {route === '/calculator' && <FuelCalculator latestRecord={latestRecord} />}
+        {route === '/calculator' && (
+          <FuelCalculator
+            status={dataState.status}
+            errorMessage={dataState.errorMessage}
+            warning={dataState.warning}
+            onRetry={() => void loadData(true)}
+            latestRecord={latestRecord}
+          />
+        )}
 
         {route === '/about' && (
           <MechanismAndData
             status={dataState.status}
             levels={dataState.levels}
             lastFetchedAt={dataState.lastFetchedAt}
+            warning={dataState.warning}
             onRefresh={() => void loadData(true)}
           />
         )}
